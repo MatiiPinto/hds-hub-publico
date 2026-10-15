@@ -129,6 +129,24 @@
     border-radius:14px;z-index:8;display:none;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.55)}
   #modeditor.show{display:flex}
   .me-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  /* ---- Panel posición del paciente ---- */
+  #postPanel{position:absolute;top:70px;right:16px;width:288px;max-height:calc(100% - 100px);
+    background:rgba(20,29,41,.97);backdrop-filter:blur(10px);border:1px solid var(--line);
+    border-radius:14px;z-index:8;display:none;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  #postPanel.show{display:flex}
+  .pp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .pp-title{font-size:13px;font-weight:650}
+  .pp-sub{font-size:10.5px;color:var(--mut);margin-top:2px}
+  #pp-close{border:none;background:#1b2735;color:#cdd7e1;width:26px;height:26px;border-radius:7px;cursor:pointer;font-size:13px;flex:none}
+  #pp-close:hover{background:#2a3644}
+  .pp-list{display:flex;flex-direction:column;gap:3px;padding:8px;overflow:auto}
+  .pp-item{display:flex;flex-direction:column;gap:1px;text-align:left;border:1px solid transparent;background:#141d29;
+    border-radius:9px;padding:8px 10px;cursor:pointer;font-family:inherit;color:#cdd7e1;transition:.12s}
+  .pp-item:hover{background:#1b2735}
+  .pp-item.on{background:rgba(47,182,166,.14);border-color:var(--accent)}
+  .pp-item .n{font-size:12px;font-weight:600}
+  .pp-item.on .n{color:var(--accent)}
+  .pp-item .d{font-size:9.5px;color:var(--mut);line-height:1.35}
   .me-title{font-size:13px;font-weight:650}
   .me-sub{font-size:11px;color:var(--mut);margin-top:3px;line-height:1.4}
   #me-close{border:none;background:var(--panel2);color:var(--txt);width:28px;height:28px;border-radius:8px;cursor:pointer;flex:none;font-size:13px}
@@ -148,7 +166,6 @@
   .me-note{font-size:10px;color:var(--mut);line-height:1.45}
   .me-trash{margin-top:auto;border:1px dashed #4a3740;border-radius:8px;padding:9px;font-size:11px;color:var(--danger);text-align:center;transition:.12s}
   .me-trash.over{background:rgba(224,107,107,.15);border-color:var(--danger)}
-
 
   /* ══════════ QUIROBOX · COMPLEJO (gemelo digital del Piso 2) ══════════ */
   #qbComplejo{position:fixed;inset:0;z-index:130;background:#070c14;color:#e7edf3;display:none;
@@ -290,7 +307,9 @@
   .support-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
   .support-card{background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:14px 16px;flex:1;min-width:250px;border-left:3px solid var(--accent,#94a3b8);display:flex;gap:14px;align-items:flex-start}
   .sc-sil-wrap{flex:none;width:58px;padding-top:2px}
-  .sc-sil rect{fill:currentColor;fill-opacity:.16;stroke:currentColor;stroke-width:1.6}
+  .sc-sil rect,.sc-sil polygon{fill:currentColor;fill-opacity:.16;stroke:currentColor;stroke-width:1.6;stroke-linejoin:miter}
+  .sc-sil .sh{fill-opacity:.72;stroke:none}
+  .sc-sil-wrap{width:64px}
   .sc-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
   .sc-type{font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
   .sc-name{font-size:12px;font-weight:700;color:#1e293b;margin-bottom:6px}
@@ -357,6 +376,7 @@
 </style>
 <script>document.write('<scr'+'ipt src="SHARED_DATA/pabellon_layout.js?v='+Date.now()+'"></scr'+'ipt>');</script>
 <script>document.write('<scr'+'ipt src="SHARED_DATA/pabellon_estado.js?v='+Date.now()+'"></scr'+'ipt>');</script>
+<script>document.write('<scr'+'ipt src="SHARED_DATA/pabellon_instalaciones.js?v='+Date.now()+'"></scr'+'ipt>');</script>
 </head>
 <body>
 <div id="qbComplejo"></div>
@@ -400,6 +420,7 @@
         <button id="b-walls" class="on">▦ Muros</button>
         <button id="b-ceiling" class="on">▤ Cielo</button>
         <button id="b-grid" class="on">⊹ Grilla</button>
+        <button id="b-inst" title="Instalaciones de las láminas PINS (C.2.28.10.x): arranques de columna/lámpara/microscopio, datos, RS232, CCTV; altura de cielo real">⚡ Instalaciones</button>
       </div>
       <div class="grp">
         <button id="b-door" title="Abrir / cerrar puerta">⇤ Abrir puerta</button>
@@ -411,6 +432,9 @@
       <div class="spacer"></div>
       <div class="grp">
         <button id="b-people" class="on">☺ Personas</button>
+        <button id="b-drapes" class="on" title="Campos estériles (paciente y mesas)">◫ Campos</button>
+        <button id="b-instr" class="on" title="Instrumental sobre mesa arsenalera y de Mayo">⚕ Instrumental</button>
+        <button id="b-mirror" title="Espejar la disposición Este–Oeste">⇄ Espejar</button>
       </div>
     </div>
 
@@ -423,6 +447,11 @@
       <button id="sel-rr" title="Rotar +15°"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v4h-4"/></svg></button>
       <button id="sel-pos" title="Posicionar / anclar (equipo de techo)" style="display:none;width:auto;padding:0 11px;gap:6px;font-size:11.5px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="4"/></svg>Posicionar</button>
       <button id="sel-mods" title="Editar módulos de la columna" style="display:none;width:auto;padding:0 11px;gap:6px;font-size:11.5px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="4" rx="1"/><rect x="4" y="10" width="16" height="4" rx="1"/><rect x="4" y="16" width="16" height="4" rx="1"/></svg>Módulos</button>
+      <button id="sel-posture" title="Posición quirúrgica del paciente" style="display:none;width:auto;padding:0 11px;gap:6px;font-size:11.5px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 15h6l3-4 4 2h7"/><circle cx="5" cy="15" r="1.4"/></svg>Posición</button>
+      <div class="sep"></div>
+      <button id="sel-sm" title="Reducir escala (−8%) · tecla −" style="font-size:16px">−</button>
+      <button id="sel-bg" title="Ampliar escala (+8%) · tecla +" style="font-size:16px">+</button>
+      <button id="sel-sc1" title="Escala 1:1" style="width:auto;padding:0 10px;font-size:11px">1:1</button>
       <div class="sep"></div>
       <button id="sel-dup" title="Duplicar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
       <button id="sel-del" class="del" title="Eliminar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
@@ -446,6 +475,16 @@
           <div class="me-trash" id="me-trash">🗑 Quitar módulo</div>
         </div>
       </div>
+    </div>
+    <div id="postPanel">
+      <div class="pp-head">
+        <div>
+          <div class="pp-title">Posición del paciente</div>
+          <div class="pp-sub">Mesa quirúrgica · articula tablero y paciente</div>
+        </div>
+        <button id="pp-close" title="Cerrar">✕</button>
+      </div>
+      <div class="pp-list" id="pp-list"></div>
     </div>
     <div id="loading"><div class="spin"></div>Cargando pabellón…</div>
   </div>
@@ -488,6 +527,13 @@ const PABELLONES = [
   { name:'Pab 26 · Angiógrafo',    bim:'H0525', w:10.37, d:6.28, sup:65.12, code:'30.3', approx:true, note:'sin geometría en DXF · usa dims Pab 25' },
   { name:'Comando Pab 26',         bim:'H0532', w:4.06, d:3.01, sup:12.24, code:'30.2.1', approx:true, note:'sin geometría en DXF · usa dims Comando 25' },
 ];
+/* Pab 01–19 · planta cuadrada: el recinto de arquitectura es sensiblemente cuadrado
+   (los rectángulos provenían de la envolvente de equipos del DXF). Se conserva la
+   superficie útil y se reparte en lados iguales. Pab 20–24 (oftalmo), 25/26 (angio)
+   y comandos conservan su geometría de plano. */
+PABELLONES.forEach((p,i)=>{
+  if(i<=18){ const s=+Math.sqrt(p.sup).toFixed(2); p.w=s; p.d=s; p.square=true; }
+});
 let pabIndex = 0;
 const ROOM = { w: PABELLONES[0].w, d: PABELLONES[0].d, h: 3.0 };
 let hw = ROOM.w/2, hd = ROOM.d/2;
@@ -588,19 +634,33 @@ build.mesaQuirurgica = () => {
   for(const sx of [-1,1]) for(const sz of [-1,1]){ const w=cyl(0.04,0.04,0.05,M.dark,14); w.rotation.x=Math.PI/2; at(w,sx*0.32,0.03,sz*0.2); g.add(w); }
   const col=cyl(0.13,0.19,0.82,M.steel,28); at(col,0,0.5,0); g.add(col);
   const collar=cyl(0.16,0.16,0.08,M.steelDk,28); at(collar,0,0.9,0); g.add(collar);
-  // carro-tablero + secciones
-  const carriage=box(0.34,0.06,1.9,M.steelDk); at(carriage,0,0.94,0); g.add(carriage);
   const carbon=new THREE.MeshStandardMaterial({color:'#2b3038',roughness:.5,metalness:.2});
-  const mkPad=(w,d,z)=>{ const c=box(w,0.04,d,carbon); at(c,0,0.98,z); g.add(c);
-    const p=box(w-0.02,0.06,d-0.03,M.pad); at(p,0,1.03,z); g.add(p); };
-  mkPad(0.54,0.56,0);          // asiento
-  mkPad(0.54,0.66,-0.64);      // respaldo
-  mkPad(0.42,0.28,-1.06);      // cabezal
-  mkPad(0.5,0.62,0.66);        // piernas
-  const r1=cyl(0.012,0.012,1.85,M.steel); r1.rotation.x=Math.PI/2; at(r1,0.29,1.0,0); g.add(r1);
-  const r2=r1.clone(); r2.position.x=-0.29; g.add(r2);
+  // ─ tablero articulado: pivote general (tilt) al centro de la columna (y=0.94) ─
+  const tilt=new THREE.Group(); tilt.position.set(0,0.94,0); g.add(tilt);
+  // sección fija central (asiento) + carro-espina
+  const seat=new THREE.Group(); tilt.add(seat);
+  const carriage=box(0.34,0.06,0.9,M.steelDk); at(carriage,0,0,0); seat.add(carriage);
+  const pad=(parent,w,d,z,mat=M.pad)=>{ const c=box(w,0.04,d,carbon); at(c,0,0.04,z); parent.add(c);
+    const p=box(w-0.02,0.06,d-0.03,mat); at(p,0,0.09,z); parent.add(p); };
+  pad(seat,0.54,0.56,0);                       // asiento
+  // respaldo articulado (pivote lumbar z=-0.28) — sostiene tronco + cabezal
+  const back=new THREE.Group(); back.position.set(0,0,-0.28); tilt.add(back);
+  const bcar=box(0.34,0.06,1.0,M.steelDk); at(bcar,0,0,-0.5); back.add(bcar);
+  pad(back,0.54,0.66,-0.36); pad(back,0.42,0.28,-0.78);   // respaldo · cabezal
+  // sección de piernas articulada (pivote rodilla z=+0.28)
+  const leg=new THREE.Group(); leg.position.set(0,0,0.28); tilt.add(leg);
+  const lcar=box(0.34,0.06,0.66,M.steelDk); at(lcar,0,0,0.36); leg.add(lcar);
+  pad(leg,0.5,0.62,0.38);
+  // carriles laterales
+  const r1=cyl(0.012,0.012,1.85,M.steel); r1.rotation.x=Math.PI/2; at(r1,0.29,0.06,0); tilt.add(r1);
+  const r2=r1.clone(); r2.position.x=-0.29; tilt.add(r2);
+  g.userData.top={tilt,back,seat,leg};
   return g;
 };
+function resetTableTop(tableRec){
+  const t=tableRec&&tableRec.root.userData.top; if(!t) return;
+  t.tilt.rotation.set(0,0,0); t.back.rotation.set(0,0,0); t.leg.rotation.set(0,0,0);
+}
 
 /* — Mesa quirúrgica de traumatología · Maquet Yuno/Alphamaxx con accesorios ortopédicos —
  *   variant: 'traccion'  → sistema de tracción de cadera (poste perineal + botas + arco de tracción)
@@ -667,8 +727,10 @@ build.mesaTrauma = (variant='std') => {
   return g;
 };
 
-/* — Lámpara cialítica de techo · Nexor NOVA 800/600 (doble cúpula, monocasco 55 mm) — */
-build.lamparaCialitica = () => {
+/* — Lámpara cialítica de techo · Nexor NOVA 800/600 —
+ *   variant 'double'  → dos cúpulas (dos bástagos de articulación)
+ *   variant 'monitor' → cúpula + pantalla quirúrgica suspendida en el segundo bástago */
+build.lamparaCialitica = (variant='double') => {
   const g=new THREE.Group();
   const mount=cyl(0.16,0.19,0.1,M.white); at(mount,0,ROOM.h-0.05,0); g.add(mount);
   const axis=cyl(0.055,0.055,0.5,M.steel); at(axis,0,ROOM.h-0.32,0); g.add(axis);
@@ -691,7 +753,19 @@ build.lamparaCialitica = () => {
     return head;
   };
   g.add(mkHead(0.70,0.92,0.55));   // NOVA 800
-  g.add(mkHead(0.59,0.80,Math.PI+0.7)); // NOVA 600
+  if(variant==='monitor'){
+    // segundo bástago: pantalla quirúrgica suspendida
+    const armG=new THREE.Group();
+    const arm=box(0.86,0.07,0.11,M.white); at(arm,0.43,-0.05,0); armG.add(arm);
+    const elbow=sph(0.06,M.white); at(elbow,0.86,-0.05,0); armG.add(elbow);
+    const drop=cyl(0.03,0.03,0.3,M.steel); at(drop,0.86,-0.22,0); armG.add(drop);
+    const yoke=box(0.1,0.08,0.08,M.steelDk); at(yoke,0.86,-0.4,0); armG.add(yoke);
+    const mon=box(0.8,0.48,0.06,M.dark); at(mon,0.86,-0.66,0); armG.add(mon);
+    const scr=box(0.74,0.42,0.02,M.screen); at(scr,0.86,-0.66,0.04); armG.add(scr);
+    armG.position.y=ROOM.h-0.6; armG.rotation.y=Math.PI+0.7; g.add(armG);
+  } else {
+    g.add(mkHead(0.59,0.80,Math.PI+0.7)); // NOVA 600
+  }
   g.userData.ceiling=true;
   return g;
 };
@@ -862,6 +936,28 @@ build.microscopio = () => {
   return g;
 };
 
+/* — Instrumental estéril sobre mesa (grupo conmutable) — */
+function instrumentSet(w=0.9, d=0.42){
+  const g=new THREE.Group(); g.name='instrumental';
+  const steel=M.steel, dk=M.steelDk;
+  // pinzas / clamps alineadas
+  const n=Math.max(4,Math.round(w/0.075));
+  for(let i=0;i<n;i++){
+    const x=-w/2+0.05+i*(w-0.1)/(n-1);
+    const shaft=cyl(0.005,0.005,d*0.62,steel,8); shaft.rotation.x=Math.PI/2; at(shaft,x,0.012,0.02); g.add(shaft);
+    const ring=tor(0.014,0.004,dk,12); ring.rotation.x=Math.PI/2; at(ring,x,0.012,-d*0.3); g.add(ring);
+    const tip=box(0.006,0.004,0.05,dk); at(tip,x,0.012,d*0.3); g.add(tip);
+  }
+  // riñón / bandeja
+  const bowl=cyl(0.075,0.06,0.035,steel,20); at(bowl,-w/2+0.11,0.018,-d*0.26); g.add(bowl);
+  // gasas
+  for(let i=0;i<2;i++){ const gz=box(0.1,0.03,0.08,M.white); at(gz,w/2-0.1,0.016+i*0.032,-d*0.24); g.add(gz); }
+  // bisturí + tijeras cruzadas
+  const bl=box(0.012,0.004,0.09,steel); at(bl,w/2-0.26,0.012,d*0.16); g.add(bl);
+  for(const s of [-1,1]){ const sc=cyl(0.005,0.005,0.16,steel,8); sc.rotation.x=Math.PI/2; sc.rotation.y=s*0.22; at(sc,w/2-0.42,0.012,d*0.1); g.add(sc); }
+  return g;
+}
+
 /* — Mayo table (over-bed) — */
 build.mesaMayo = () => {
   const g=new THREE.Group();
@@ -869,7 +965,13 @@ build.mesaMayo = () => {
   const post=cyl(0.02,0.02,0.95,M.steel); at(post,0.12,0.5,0); g.add(post);
   const arm=cyl(0.02,0.02,0.3,M.steel); arm.rotation.z=Math.PI/2; at(arm,0,0.97,0); g.add(arm);
   const tray=box(0.5,0.02,0.35,M.steel); at(tray,-0.12,0.99,0); g.add(tray);
-  const drape=box(0.52,0.16,0.37,M.drape); at(drape,-0.12,0.9,0); g.add(drape);
+  // campo estéril: sobremesa + caída frontal
+  const campo=new THREE.Group(); campo.name='campo';
+  const cTop=box(0.56,0.012,0.4,M.drape); at(cTop,-0.12,1.006,0); campo.add(cTop);
+  const cFr=box(0.56,0.3,0.012,M.drape); at(cFr,-0.12,0.855,0.2); campo.add(cFr);
+  const cBk=box(0.56,0.22,0.012,M.drape); at(cBk,-0.12,0.895,-0.2); campo.add(cBk);
+  g.add(campo);
+  const ins=instrumentSet(0.46,0.34); at(ins,-0.12,1.012,0); g.add(ins);
   return g;
 };
 
@@ -877,10 +979,65 @@ build.mesaMayo = () => {
 build.mesaInstrumental = () => {
   const g=new THREE.Group();
   const top=box(1.1,0.04,0.55,M.steel); at(top,0,0.9,0); g.add(top);
-  const drape=box(1.12,0.5,0.57,M.drape); at(drape,0,0.65,0); g.add(drape);
   for(const sx of [-1,1]) for(const sz of [-1,1]){
     const l=cyl(0.02,0.02,0.9,M.steel); at(l,sx*0.5,0.45,sz*0.24); g.add(l);
   }
+  // campo estéril con caída a los cuatro costados
+  const campo=new THREE.Group(); campo.name='campo';
+  const cTop=box(1.16,0.014,0.61,M.drape); at(cTop,0,0.928,0); campo.add(cTop);
+  const cFr=box(1.16,0.46,0.014,M.drape); at(cFr,0,0.7,0.305); campo.add(cFr);
+  const cBk=box(1.16,0.4,0.014,M.drape); at(cBk,0,0.73,-0.305); campo.add(cBk);
+  for(const sx of [-1,1]){ const cSd=box(0.014,0.4,0.61,M.drape); at(cSd,sx*0.58,0.73,0); campo.add(cSd); }
+  g.add(campo);
+  const ins=instrumentSet(0.98,0.48); at(ins,0,0.936,0); g.add(ins);
+  return g;
+};
+
+/* — Mesón de trabajo empotrado (muro) — */
+build.mesonTrabajo = () => {
+  const g=new THREE.Group();
+  const W=1.9, Dp=0.6, H=0.9;
+  const body=box(W,H-0.09,Dp,M.white); at(body,0,(H-0.09)/2+0.09,0); g.add(body);
+  const toe=box(W-0.1,0.09,Dp-0.08,M.steelDk); at(toe,0,0.045,-0.04); g.add(toe);
+  const topS=box(W+0.04,0.04,Dp+0.03,M.steel); at(topS,0,H+0.02,0); g.add(topS);
+  const splash=box(W+0.04,0.14,0.03,M.steel); at(splash,0,H+0.09,-Dp/2); g.add(splash);
+  // puertas + tiradores
+  for(let i=0;i<3;i++){ const dr=box(W/3-0.03,H-0.18,0.02,M.plastic); at(dr,-W/3+i*W/3,H/2+0.05,Dp/2+0.01); g.add(dr);
+    const hd=cyl(0.012,0.012,0.18,M.steelDk,10); at(hd,-W/3+i*W/3+W/6-0.06,H/2+0.05,Dp/2+0.03); g.add(hd); }
+  // lavamanos de acero + grifería
+  const sink=box(0.42,0.03,0.34,M.steelDk); at(sink,W/2-0.36,H+0.005,0.02); g.add(sink);
+  const tap=cyl(0.016,0.016,0.28,M.steel,12); at(tap,W/2-0.36,H+0.16,-0.16); g.add(tap);
+  const spout=cyl(0.014,0.014,0.2,M.steel,12); spout.rotation.x=Math.PI/2; at(spout,W/2-0.36,H+0.29,-0.07); g.add(spout);
+  // repisa mural
+  const shelf=box(W,0.03,0.28,M.white); at(shelf,0,1.62,-Dp/2+0.14); g.add(shelf);
+  for(const sx of [-1,1]){ const br=box(0.03,0.2,0.24,M.steelDk); at(br,sx*(W/2-0.1),1.51,-Dp/2+0.14); g.add(br); }
+  return g;
+};
+
+/* — Computador empotrado a muro (estación de registro junto a la puerta) — */
+build.computadorEmpotrado = () => {
+  const g=new THREE.Group();
+  const plate=box(0.5,0.6,0.05,M.plastic); at(plate,0,1.42,-0.03); g.add(plate);
+  const arm=box(0.06,0.06,0.26,M.steelDk); at(arm,0,1.5,0.11); g.add(arm);
+  const mon=box(0.56,0.36,0.05,M.dark); at(mon,0,1.5,0.26); g.add(mon);
+  const scr=box(0.51,0.31,0.02,M.screen); at(scr,0,1.5,0.29); g.add(scr);
+  const tray=box(0.52,0.03,0.3,M.steel); at(tray,0,1.02,0.14); g.add(tray);
+  const kb=box(0.4,0.02,0.14,M.plastic); at(kb,0,1.05,0.14); g.add(kb);
+  const mouse=box(0.06,0.025,0.09,M.plastic); at(mouse,0.23,1.05,0.14); g.add(mouse);
+  const cpu=box(0.1,0.34,0.3,M.dark); at(cpu,0,0.72,0.06); g.add(cpu);
+  const led=box(0.05,0.01,0.01,M.screenG); at(led,0,0.86,0.21); g.add(led);
+  return g;
+};
+
+/* — Silla de anestesista / auxiliar (5 ruedas, respaldo, altura regulable) — */
+build.sillaAnestesista = () => {
+  const g=new THREE.Group(); g.add(casterBase(0.26,M.dark));
+  const post=cyl(0.035,0.035,0.34,M.steel); at(post,0,0.26,0); g.add(post);
+  const gas=cyl(0.05,0.05,0.12,M.steelDk,16); at(gas,0,0.2,0); g.add(gas);
+  const seat=cyl(0.21,0.21,0.08,M.pad,24); at(seat,0,0.47,0); g.add(seat);
+  const spine=cyl(0.022,0.022,0.34,M.steelDk); spine.rotation.x=-0.18; at(spine,0,0.62,-0.2); g.add(spine);
+  const back=box(0.34,0.3,0.07,M.pad); back.rotation.x=-0.14; at(back,0,0.86,-0.23); g.add(back);
+  const ring=tor(0.19,0.012,M.steelDk,20); ring.rotation.x=Math.PI/2; at(ring,0,0.26,0); g.add(ring);
   return g;
 };
 
@@ -1023,33 +1180,189 @@ build.carroInsumos = () => {
 };
 
 /* ============================================================ PEOPLE === */
-function person(role, gown=false){
+function person(role, gown=false, seated=false){
   const g=new THREE.Group();
   const top = gown ? M.gownB : tintRole(role.color);
-  const legs = gown ? M.gownB : M.scrubB;
-  const legL=cyl(0.07,0.06,0.82,legs); at(legL,-0.1,0.41,0); g.add(legL);
-  const legR=cyl(0.07,0.06,0.82,legs); at(legR,0.1,0.41,0); g.add(legR);
-  const torso=cyl(0.19,0.16,0.62,top,20); at(torso,0,1.12,0); g.add(torso);
-  const armL=cyl(0.05,0.045,0.6,top); armL.rotation.z=0.25; at(armL,-0.24,1.15,0.02); g.add(armL);
-  const armR=cyl(0.05,0.045,0.6,top); armR.rotation.z=-0.25; at(armR,0.24,1.15,0.02); g.add(armR);
-  const neck=cyl(0.045,0.045,0.06,M.skin); at(neck,0,1.46,0); g.add(neck);
-  const head=sph(0.11,M.skin,20); at(head,0,1.58,0); g.add(head);
+  const legs = gown ? M.gownB : tintRole(role.pants || role.color);
+  const dy = seated ? -0.40 : 0;              // sentado: pelvis a ~0,52 m
+  if(seated){
+    for(const s of [-1,1]){
+      const thigh=cyl(0.075,0.07,0.40,legs); thigh.rotation.x=Math.PI/2; at(thigh,s*0.1,0.54,0.19); g.add(thigh);
+      const shin=cyl(0.065,0.055,0.5,legs); at(shin,s*0.1,0.28,0.38); g.add(shin);
+      const foot=box(0.1,0.06,0.2,M.dark); at(foot,s*0.1,0.03,0.44); g.add(foot);
+    }
+  } else {
+    const legL=cyl(0.07,0.06,0.82,legs); at(legL,-0.1,0.41,0); g.add(legL);
+    const legR=cyl(0.07,0.06,0.82,legs); at(legR,0.1,0.41,0); g.add(legR);
+  }
+  const torso=cyl(0.19,0.16,0.62,top,20); at(torso,0,1.12+dy,0); g.add(torso);
+  const armL=cyl(0.05,0.045,0.6,top); armL.rotation.z=0.25; at(armL,-0.24,1.15+dy,0.02); g.add(armL);
+  const armR=cyl(0.05,0.045,0.6,top); armR.rotation.z=-0.25; at(armR,0.24,1.15+dy,0.02); g.add(armR);
+  if(seated){ armL.rotation.x=-0.5; armR.rotation.x=-0.5; armL.position.z=0.14; armR.position.z=0.14; }
+  const neck=cyl(0.045,0.045,0.06,M.skin); at(neck,0,1.46+dy,0); g.add(neck);
+  const head=sph(0.11,M.skin,20); at(head,0,1.58+dy,0); g.add(head);
   // surgical cap + mask
-  const cap=sph(0.115,tintRole(role.cap||'#3a6fae'),20); cap.scale.y=0.75; at(cap,0,1.62,0); g.add(cap);
-  const mask=box(0.14,0.08,0.04,M.white); at(mask,0,1.55,0.08); g.add(mask);
+  const cap=sph(0.115,tintRole(role.cap||'#3a6fae'),20); cap.scale.y=0.75; at(cap,0,1.62+dy,0); g.add(cap);
+  const mask=box(0.14,0.08,0.04,M.white); at(mask,0,1.55+dy,0.08); g.add(mask);
   g.userData.person=true;
   return g;
 }
 function patientBody(){
-  const g=new THREE.Group();
-  const torso=box(0.42,0.16,0.9,M.patient); at(torso,0,1.06,0); g.add(torso);
-  const head=sph(0.1,M.skin,18); at(head,0,1.12,-0.62); g.add(head);
-  const cap=sph(0.105,M.white,18); cap.scale.y=0.7; at(cap,0,1.16,-0.62); g.add(cap);
-  const legs=box(0.34,0.14,0.8,M.patient); at(legs,0,1.05,0.75); g.add(legs);
-  // sterile drape covering
-  const drape=box(0.5,0.06,1.0,M.drape); at(drape,0,1.16,0.2); g.add(drape);
-  g.userData.person=true;
-  return g;
+  const root=new THREE.Group();
+  const tilt=new THREE.Group(); tilt.position.set(0,0.94,0); root.add(tilt);   // sigue el tilt de la mesa
+  const roll=new THREE.Group(); roll.position.set(0,0.11+0.12,0); tilt.add(roll);              // decúbito lateral / prono (pivote al centro del cuerpo)
+  const body=new THREE.Group(); roll.add(body);
+  const props=new THREE.Group(); tilt.add(props);                               // accesorios por posición
+  const skin=M.skin, gownM=M.patient, drapeM=M.drape;
+  const MY=0.11;   // superficie del colchón en el marco del tilt
+  const BY=-0.12;  // origen del cuerpo relativo al pivote de roll
+  const seg=(len,r,mat)=>{ const gg=new THREE.Group();
+    const c=cyl(r,r*0.86,len,mat,14); c.rotation.x=Math.PI/2; c.position.z=len/2; c.castShadow=true; gg.add(c);
+    const cap=sph(r*0.92,mat,12); cap.position.z=len; gg.add(cap); return gg; };
+  // ─ pelvis (raíz cinemática) ─
+  const hips=new THREE.Group(); hips.position.set(0,BY+0.11,0.06); body.add(hips);
+  const pelvis=box(0.40,0.20,0.30,gownM); hips.add(pelvis);
+  // ─ tronco (pivote lumbar) → torso, cuello, cabeza, brazos ─
+  const torso=new THREE.Group(); torso.position.set(0,0,-0.15); hips.add(torso);
+  const trunk=box(0.44,0.23,0.60,gownM); at(trunk,0,0.01,-0.30); torso.add(trunk);
+  const neck=cyl(0.055,0.06,0.09,skin); at(neck,0,0.05,-0.60); torso.add(neck);
+  const head=new THREE.Group(); head.position.set(0,0.07,-0.72); torso.add(head);
+  const skull=sph(0.115,skin,18); head.add(skull);
+  const cap=sph(0.12,M.white,18); cap.scale.y=0.62; at(cap,0,0.05,0); head.add(cap);
+  const face=box(0.02,0.09,0.12,M.steelDk); at(face,0,-0.01,-0.09); head.add(face); // orientación (mira -z)
+  // brazos: hombro → húmero → antebrazo
+  const arms={};
+  for(const s of [-1,1]){
+    const sh=new THREE.Group(); sh.position.set(s*0.24,0.0,-0.48); torso.add(sh);
+    const up=seg(0.30,0.055,gownM); sh.add(up);
+    const el=new THREE.Group(); el.position.set(0,0,0.30); up.add(el);
+    const fore=seg(0.28,0.05,skin); el.add(fore);
+    arms[s<0?'L':'R']={sh,el};
+  }
+  // piernas: cadera → muslo → rodilla → pantorrilla → pie
+  const legs={};
+  for(const s of [-1,1]){
+    const hip=new THREE.Group(); hip.position.set(s*0.11,0.02,0.14); hips.add(hip);
+    const thigh=seg(0.44,0.085,gownM); hip.add(thigh);
+    const knee=new THREE.Group(); knee.position.set(0,0,0.44); thigh.add(knee);
+    const calf=seg(0.42,0.06,skin); knee.add(calf);
+    const foot=box(0.10,0.07,0.17,skin); at(foot,0,-0.02,0.46); calf.add(foot);
+    legs[s<0?'L':'R']={hip,knee,calf};
+  }
+  // sábana estéril (se reescala/oculta por posición)
+  const drape=box(0.5,0.06,1.0,drapeM); drape.name='campo'; at(drape,0,BY+0.19,-0.05); roll.add(drape);
+  root.userData.person=true;
+  root.userData.rig={tilt,roll,body,props,hips,torso,head,arms,legs,drape,MY,BY,seg};
+  applyPatientPosition({root},'supine');   // pose inicial
+  return root;
+}
+
+/* ═══════════════════════════════════════════ POSICIÓN DEL PACIENTE ══════ */
+const D=Math.PI/180;
+const POS_LIST = [
+  ['supine','Supino','Decúbito dorsal · abdominal, torácica, ortopédica'],
+  ['reverse','Trendelenburg inverso','Cabeza más alta · abdomen superior, cabeza y cuello'],
+  ['trendelenburg','Trendelenburg','Cabeza más baja · pelviano, retorno venoso'],
+  ['lithotomy','Litotomía','Piernas en pierneras · gineco, urología, colorrectal'],
+  ['prone','Prono','Decúbito ventral · columna, cirugía posterior'],
+  ['jackknife','Navaja (Jackknife)','Prono flexionado · anorrectal, sacro'],
+  ['kidney','Renal (Kidney)','Lateral con quiebre lumbar · riñón'],
+  ['fowler','Fowler / silla de playa','Semisentado 45–90° · neuro, hombro'],
+  ['wilson','Marco de Wilson','Prono sobre arco · columna lumbar'],
+  ['kneechest','Genupectoral','Rodilla-pecho · proctología, columna'],
+  ['fracture','Mesa de fractura','Tracción de extremidad · cadera, fémur'],
+  ['lateral','Lateral','Decúbito lateral · pulmón, cadera'],
+];
+const POS_LABEL = Object.fromEntries(POS_LIST.map(p=>[p[0],p[1]]));
+function clearGroup(g){ while(g.children.length) g.remove(g.children[0]); }
+
+function applyPatientPosition(patientRec, key){
+  const rig = patientRec.root.userData.rig; if(!rig) return;
+  const {tilt,roll,torso,head,arms,legs,drape,props,MY,BY,seg}=rig;
+  key = POS_LABEL[key] ? key : 'supine';
+  patientRec.position = key;
+  // ── reset ──
+  tilt.rotation.set(0,0,0); roll.rotation.set(0,0,0);
+  torso.rotation.set(0,0,0); head.rotation.set(0,0,0);
+  for(const k of ['L','R']){ arms[k].sh.rotation.set(0,0,0); arms[k].el.rotation.set(0,0,0);
+    legs[k].hip.rotation.set(0,0,0); legs[k].knee.rotation.set(0,0,0); }
+  clearGroup(props);
+  drape.visible=true; drape.scale.set(1,1,1); drape.position.set(0,BY+0.19,-0.05); drape.rotation.set(0,0,0);
+  const table = patientRec.tableRec && patientRec.tableRec.root.userData.top;
+  const setTop=(tD,bD,lD)=>{ if(!table) return; table.tilt.rotation.x=tD*D; table.back.rotation.x=bD*D; table.leg.rotation.x=lD*D; };
+  const M2=M;
+  // ── helpers de pose ──
+  const armsDown=(out=9)=>{ arms.L.sh.rotation.y= out*D; arms.R.sh.rotation.y=-out*D; };
+  const armsUp =()=>{ for(const k of ['L','R']){ arms[k].sh.rotation.x=155*D; arms[k].el.rotation.x=-25*D; } };
+  const armsTuck=()=>{ armsDown(3); };
+  const legsBend=(a)=>{ for(const k of ['L','R']){ legs[k].knee.rotation.x=a*D; } };
+  const post=(x,z,h,r=0.03)=>{ const p=cyl(r,r,h,M2.steelDk); at(p,x,MY+h/2,z); props.add(p); return p; };
+  switch(key){
+    case 'supine':        setTop(0,0,0); armsDown(); break;
+    case 'reverse':       setTop(13,0,0);  tilt.rotation.x=13*D;  armsDown(); break;
+    case 'trendelenburg': setTop(-13,0,0); tilt.rotation.x=-13*D; armsTuck(); break;
+    case 'fowler':        setTop(0,58,18); torso.rotation.x=58*D; legsBend(20); armsDown(4);
+                          head.rotation.x=-14*D; break;
+    case 'lithotomy': {   setTop(0,10,72); torso.rotation.x=10*D;
+                          for(const k of ['L','R']){ const s=k==='L'?-1:1;
+                            legs[k].hip.rotation.x=-100*D; legs[k].hip.rotation.y=s*20*D; legs[k].knee.rotation.x=95*D; }
+                          armsDown(14);
+                          // pierneras (estribos) tipo bota
+                          for(const s of [-1,1]){ const pl=post(s*0.34,0.62,0.55,0.022);
+                            const boot=box(0.1,0.12,0.2,M2.black); at(boot,s*0.34,MY+0.52,0.66); props.add(boot);
+                            const pad=box(0.08,0.09,0.16,M2.pad); at(pad,s*0.34,MY+0.55,0.64); props.add(pad); }
+                          break; }
+    case 'prone':         setTop(0,0,0); roll.rotation.z=180*D; armsUp(); head.rotation.y=42*D;
+                          chestRolls(props,seg,M2,MY); break;
+    case 'jackknife':     setTop(-18,-20,44); tilt.rotation.x=-18*D; torso.rotation.x=20*D;
+                          for(const k of ['L','R']) legs[k].hip.rotation.x=-46*D;
+                          roll.rotation.z=180*D; armsUp(); head.rotation.y=42*D; break;
+    case 'wilson':        setTop(0,0,0); roll.rotation.z=180*D; armsUp(); head.rotation.y=42*D;
+                          torso.rotation.x=16*D; for(const k of ['L','R']) legs[k].hip.rotation.x=-16*D;
+                          wilsonFrame(props,M2,MY); break;
+    case 'kneechest': {   setTop(0,0,0); roll.rotation.z=180*D;
+                          torso.rotation.x=42*D; head.rotation.y=42*D;
+                          for(const k of ['L','R']){ legs[k].hip.rotation.x=-92*D; legs[k].knee.rotation.x=-96*D; }
+                          for(const k of ['L','R']) arms[k].sh.rotation.x=155*D;
+                          break; }
+    case 'lateral':       setTop(0,0,0); roll.rotation.z=90*D;
+                          legs.R.hip.rotation.x=-42*D; legs.R.knee.rotation.x=70*D;
+                          legs.L.hip.rotation.x=-6*D;
+                          for(const k of ['L','R']) arms[k].sh.rotation.x=44*D;
+                          break;
+    case 'kidney':        setTop(0,-12,-12); roll.rotation.z=90*D;
+                          legs.R.hip.rotation.x=-42*D; legs.R.knee.rotation.x=70*D;
+                          legs.L.hip.rotation.x=-4*D;
+                          for(const k of ['L','R']) arms[k].sh.rotation.x=44*D;
+                          break;
+    case 'fracture': {    setTop(0,0,0); armsDown(10);
+                          // pierna izq. en tracción (extendida, bota) · derecha flexionada
+                          legs.L.hip.rotation.x=6*D; legs.L.hip.rotation.y=-14*D;
+                          legs.R.hip.rotation.x=-30*D; legs.R.knee.rotation.x=60*D;
+                          // poste perineal + arco de tracción + bota
+                          const pp=cyl(0.05,0.055,0.24,M2.pad); at(pp,0,MY+0.12,0.28); props.add(pp);
+                          const arc=cyl(0.045,0.05,0.85,M2.steelDk); at(arc,-0.05,MY+0.42,1.55); props.add(arc);
+                          const boot=box(0.11,0.13,0.22,M2.black); at(boot,-0.18,MY+0.06,1.35); props.add(boot);
+                          const spar=cyl(0.022,0.022,0.7,M2.steel); spar.rotation.x=Math.PI/2; at(spar,-0.18,MY+0.06,1.1); props.add(spar);
+                          break; }
+    default:              setTop(0,0,0); armsDown();
+  }
+  // la sábana estorba en poses laterales/prono → ocultar
+  const poseHide=['prone','jackknife','wilson','kneechest','lateral','kidney','fracture'].includes(key);
+  drape.userData.poseHide=poseHide;
+  drape.visible = !poseHide && drapesVisible;
+  if(patientRec.root.userData.rec && selected===patientRec.root.userData.rec) refreshHelper();
+}
+function chestRolls(props,seg,M2,MY){
+  for(const s of [-1,1]){ const r=seg(0.5,0.06,M2.pad); r.rotation.y=Math.PI/2; at(r,s*0.16,MY+0.06,-0.28); props.add(r); }
+  const pelvisRoll=seg(0.42,0.06,M2.pad); pelvisRoll.rotation.y=Math.PI/2; at(pelvisRoll,-0.21,MY+0.06,0.18); props.add(pelvisRoll);
+}
+function wilsonFrame(props,M2,MY){
+  // arco curvo (dos rieles arqueados) tipo marco de Wilson
+  const mat=M2.steelDk;
+  for(const s of [-1,1]){ const bar=new THREE.Mesh(new THREE.TorusGeometry(0.55,0.03,10,24,Math.PI*0.7),mat);
+    bar.rotation.y=Math.PI/2; bar.rotation.z=Math.PI; at(bar,s*0.16,MY+0.02,-0.15); props.add(bar); }
+  const padTop=box(0.42,0.08,0.9,M2.pad); at(padTop,0,MY+0.28,-0.1); padTop.rotation.x=0; props.add(padTop);
 }
 
 /* ============================================================ ROOM ====== */
@@ -1089,7 +1402,7 @@ function wallSeg(x1,z1,x2,z2,opts={}){
   const trim=new THREE.Mesh(new THREE.BoxGeometry(len,0.12,t+0.01),tmat);
   trim.position.y=0.06; g.add(trim);
   if(opts.door){
-    const OP=1.4, LH=2.15, LT=0.055;                 // ancho vano · alto · espesor hoja
+    const OP=2.0, LH=2.15, LT=0.055;                 // vano libre 200 cm · alto · espesor hoja
     const side=t/2+0.045;                             // cara interior (lado sala)
     // marco: dintel + jambas
     const head=new THREE.Mesh(new THREE.BoxGeometry(OP+0.5,0.16,t+0.03),M.steelDk); head.position.set(0,LH+0.09,0); g.add(head);
@@ -1323,7 +1636,8 @@ const CATALOG = {
   mesaInstrumental:{ label:'Mesa arsenalera / instrumental', cat:'mob', make:()=>build.mesaInstrumental() },
   armario:         { label:'Armario de almacenamiento', cat:'mob', make:()=>build.armario() },
   piso:            { label:'Piso / taburete quirúrgico', cat:'mob', make:()=>build.piso() },
-  lamparaCialitica:{ label:'Lámpara quirúrgica (cialítica)', cat:'ilu', make:()=>build.lamparaCialitica(2) },
+  lamparaCialitica:{ label:'Lámpara quirúrgica (doble bástago)', cat:'ilu', make:()=>build.lamparaCialitica('double') },
+  lamparaMonitor:  { label:'Lámpara quirúrgica + monitor', cat:'ilu', make:()=>build.lamparaCialitica('monitor') },
   columnaTecho:    { label:'Columna de pabellón (techo)', cat:'ilu', make:()=>build.columnaTecho() },
   maquinaAnestesia:{ label:'Máquina de anestesia', cat:'eq', make:()=>build.maquinaAnestesia() },
   torreVideo:      { label:'Torre de video / laparoscopía', cat:'eq', make:()=>build.torreVideo() },
@@ -1350,6 +1664,9 @@ const CATALOG = {
   daVinciCart:     { label:'da Vinci X · carro del paciente', cat:'eq', make:()=>build.daVinciCart() },
   daVinciConsole:  { label:'da Vinci X · consola del cirujano', cat:'eq', make:()=>build.daVinciConsole() },
   daVinciVision:   { label:'da Vinci X · carro de visión', cat:'eq', make:()=>build.daVinciVision() },
+  mesonTrabajo:    { label:'Mesón de trabajo (muro)', cat:'mob', make:()=>build.mesonTrabajo() },
+  computadorEmpotrado:{ label:'Computador empotrado (muro)', cat:'eq', make:()=>build.computadorEmpotrado() },
+  sillaAnestesista:{ label:'Silla de anestesista', cat:'mob', make:()=>build.sillaAnestesista() },
 };
 
 /* Map cualquier nombre de equipo del Excel → arquetipo 3D (por palabras clave, orden = prioridad) */
@@ -1401,6 +1718,10 @@ const PEOPLE = {
   instrumentista:{ label:'Instrumentista / arsenalera', color:'#3a6fae', gown:true, cap:'#8f4fb0' },
   anestesiologo: { label:'Anestesiólogo', color:'#2f8f7f', cap:'#2f8f7f' },
   circulante:    { label:'Enfermera circulante', color:'#2f8f7f', cap:'#2f8f7f' },
+  enfermera:     { label:'Enfermera de pabellón (azul)', color:'#2f5fa8', cap:'#2f5fa8' },
+  tens:          { label:'TENS de pabellón (celeste)', color:'#86c8ea', cap:'#86c8ea' },
+  cirujanoNegro: { label:'Cirujano (negro)', color:'#23262b', cap:'#23262b' },
+  anestesista:   { label:'Anestesista (sentado)', color:'#2f8f7f', cap:'#2f8f7f', seated:true },
 };
 const CAT_META = {
   mob: { name:'Mobiliario', color:'#8fa9a3' },
@@ -1427,7 +1748,7 @@ function addPerson(key, x, z, rotDeg=0, opts={}){
   let root, gender=opts.gender||null, height=opts.height||null;
   if(p.build){ root = p.build(); }          // patient
   else {
-    root = person(p, p.gown);
+    root = person(p, p.gown, !!p.seated);
     if(height){ const s=height/1.72; root.scale.setScalar(s); }
   }
   root.position.set(x,0,z);
@@ -1513,7 +1834,223 @@ function perimeterSlots(n, ring=0){
   }
   return pts;
 }
+/* ══════════ Emplazamiento real · lámina DE-704 (piso 2) ══════════
+   Fuente: ARQ-PL-GEN-X-Dc-DE-704-HDS_Piso 02.dwg · 2025-02-06 · unidades m
+   Origen local por recinto: esquina inferior izquierda de la envolvente de equipos.
+   mesa:[x,y,horizontal] · tc:[rol,x,y] anclajes de techo · pi:[codigo,cx,cy,bbox_w,bbox_d] */
+const PLAN_NAMES = {"10031":"Doppler vascular","10047":"Fonendoscopio","10052":"Lampara Hendidura","10054":"Lampara Hendidura C/Sistema de Video","10060":"Localizador Estimulador De Nervio Periferico","10089":"Set Lupas Examen","20002":"Carro de intubacion dificil","20003":"Torre De Artroscopia","20008":"Torre De Video ENDOSCOPIA Urologica","20010":"Torre De Video Laparoscopica","20011":"Torre De Video Laparoscopica/Endoscopica","20015":"Rinovideolaringoscopio","40001":"Aspirador Ultrasonico","40003":"Bomba Aspiracion Quirurgica","40005":"Bomba irrigacion de pulsos","40006":"Ciclodiodo transescleral con sondas","40007":"Columna Pabellon I","40009":"Columna Pabellon II","40014":"Electrobisturi Disector Ultrasonico","40017":"Equipo Transfusion Rapida","40018":"Esternotomo Electrico","40019":"Facoemulsificador C/Vitrector Anterior","40023":"Laser Holmium 150 W","40026":"Lampara Quirurgica I","40027":"Lampara Quirurgica II (brazo doble: cupula + pantalla)","40028":"Lampara Quirurgica Rodable","40030":"Laser CO2 Otorrinolaringologia","40033":"Litotriptor Intracorporeo Neumatico","40034":"Lupa Quirurgica","40035":"Mango Isquemia Automatico","40036":"Maquina Anestesia Alta Complejidad","40037":"Laser con Resectoscopios","40038":"Maquina Anestesia Mediana Complejidad","40039":"Mesa Quirurgica Traumatologia","40040":"Mesa Quirurgica Universal","40043":"Microscopio Quirurgico Oftalmologico (techo)","40044":"Microscopio Quirurgico Otorrino","40047":"Motor Quirurgico Otorrino","40049":"Unidad Criocirugia/Criocauterio","40050":"Unidad Para Electrocirugia Con Fusion De Tejidos","40051":"Unidad Para Electrocirugia De Alta Potencia","40052":"Unidad Para Electrocirugia De Alta Potencia Con Modulo De Argon","40053":"Unidad Para Electrocirugia De Argon Plasma Para ENDOSCOPIA Digestiva","40055":"Unidad Para Electrocirugia Urologica Endoscopica","40056":"Vitrector posterior","40057":"sistema integrado de pabellones","50001":"Acelerador Infusion 1000 cc.","50007":"Calentador De Fluido","50008":"Calentador De Paciente","50035":"Ventilador De Transporte","50039":"Bomba Alto Flujo Y Calentador De Sueros","60019":"Computador Alto rendimiento con ofimatica","80010":"Equipo Rx Arco C","80032":"Ecografo doppler para pabellones","80035":"Ecografo Portatil Urologia","110021":"Camilla Quirurgica Oftalmologica","110022":"Camilla Reanimacion","110027":"Carro Almacenamiento Insumos Y Medicamentos","110028":"Carro Anestesia","110030":"Carro Compresero","110036":"Carro Procedimientos","110037":"Carro Quirurgico","110048":"Escabel","110052":"Mesa Arsenalera","110058":"Mesa Mayo","110069":"Piso Clinico","110085":"Sistema Transferencia Paciente","110086":"Soporte Universal","110088":"Tabla Seguridad Para Tina","110089":"Tarima","110094":"Sillon Oftalmologia (Cirujano)","110107":"Nefroscopio","130007":"Monitor Desfibrilador","40001CD":"Equipo 40001CD","90017CD":"Equipo 90017CD"};
+const PLAN_ALIAS = {"H0093":"H0096"};
+const PLAN_DE704 = {
+ "H0069":{"src":"H0069","pma":"27.6.2.TP","env":[7.85,7.94],"mesa":[3.92,3.97,1],"tc":[["lampara",4.28,5.09],["columna",2.32,3.57],["columna",5.32,4.92],["lampara",4.28,2.05]],"pi":[["110069",2.72,0.38,0.43,0.55],["110069",2.02,0.38,0.43,0.55],["80032",1.2,0.96,0.87,0.85],["110028",2.47,6.76,0.85,0.6],["50008",3.21,6.94,0.3,0.25],["50035",3.71,7.03,0.29,0.17],["40003",6.96,6.81,0.5,0.5],["110037",5.44,6.78,0.6,0.56],["110037",6.26,6.78,0.6,0.56],["40050",4.49,6.73,0.84,0.67],["40057",4.28,5.09,0.8,0.8],["110089",0.98,5.67,0.42,0.35],["50001",6.96,6.81,0.5,0.5],["40036",5.45,4.82,0.72,0.73],["110069",4.16,4.27,0.43,0.56],["20010",5.29,3.57,0.33,0.52],["80010",7.07,2.07,1.05,0.21],["110030",1.06,1.81,0.6,0.6],["110058",4.57,0.41,0.61,0.4],["110052",3.63,0.36,1,0.5],["10047",7.17,1.28,0.2,0.17]],"mic":null},
+ "H0070":{"src":"H0070","pma":"27.6.2","env":[6.5,7.48],"mesa":[3.25,3.74,1],"tc":[["lampara",4.67,4.03],["lampara",1.71,4.04],["columna",3.18,6.06]],"pi":[["110069",4.53,7.03,0.43,0.55],["110069",5.17,7.03,0.42,0.55],["110028",2.59,7.12,0.85,0.6],["110089",5.96,6.5,0.75,0.92],["40003",0.47,7.03,0.5,0.5],["20002",0.34,6.2,0.6,0.8],["50039",4.04,7.22,0.4,0.4],["110037",1.14,7.14,0.6,0.56],["40035",0.3,5.41,0.5,0.5],["110069",3.42,4.7,0.43,0.55],["20011",2.29,4.65,0.4,0.27],["40053",0.27,3.73,0.5,0.6],["40052",0.27,3.73,0.5,0.6],["50001",0.41,2.7,0.13,0.19],["40014",5.98,3.01,0.5,0.5],["40001CD",5.21,1.91,0.25,0.15],["40001CD",5.21,1.63,0.25,0.15],["10047",3.14,0.81,1,0.5],["40001CD",5.87,1.97,0.25,0.15],["40001CD",5.87,1.69,0.25,0.15],["10060",5.87,1.69,0.25,0.15],["110058",4.79,0.8,0.61,0.4],["60019",4.79,0.8,0.61,0.4],["50007",0.79,0.86,0.3,0.25],["50008",0.79,0.86,0.3,0.25],["40018",1.36,0.88,0.61,0.53],["40050",2.14,0.94,0.84,0.67],["110052",3.14,0.81,1,0.5],["110030",6.01,2.44,0.6,0.6],["50007",4.72,4.4,0.19,0.22],["40036",2.46,2.72,0.75,0.72]],"mic":null},
+ "H0087":{"src":"H0087","pma":"27.6.2.TM","env":[7.66,8.05],"mesa":[3.93,3.69,1],"tc":[["lampara",4.23,4.98],["lampara",4.22,2.16],["columna",2.26,3.69],["columna",5.11,5.18]],"pi":[["50008",3.01,7.17,0.3,0.25],["110089",1.06,7.12,0.42,0.35],["110028",4.73,6.84,0.85,0.6],["40003",7.07,6.99,0.5,0.5],["110037",5.63,6.97,0.6,0.56],["110037",6.36,6.97,0.6,0.56],["40050",3.7,6.84,0.84,0.67],["40057",4.22,5.21,0.8,0.8],["40036",5.19,5.09,0.74,0.72],["50035",7.28,5.08,0.29,0.18],["40039",3.93,3.69,1.81,0.6],["20003",2.62,2.78,0.4,0.27],["110030",0.85,1.77,0.6,0.6],["110058",1.99,1.09,0.61,0.4],["110052",1.07,1.14,1,0.5],["80010",6.9,2.15,1.05,0.21],["40034",7.33,1.89,0.13,0.19],["110086",5.23,2.02,1.56,1.21],["50008",3.01,7.17,0.3,0.25],["110069",1.7,0.38,0.43,0.55]],"mic":null},
+ "H0088":{"src":"H0088","pma":"27.6.2.TM","env":[7.32,7.87],"mesa":[3.9,3.56,1],"tc":[["lampara",4.23,2.24],["lampara",4.07,5.08],["columna",2.11,3.56],["columna",4.96,3.6]],"pi":[["50008",3.01,6.85,0.3,0.25],["110028",4.78,6.72,0.85,0.6],["40003",7.07,6.81,0.5,0.5],["110089",1.09,6.77,0.42,0.35],["110037",5.67,6.78,0.6,0.56],["110037",6.37,6.78,0.6,0.56],["40009",2.11,3.56,0.8,0.8],["20003",2.48,2.64,0.4,0.27],["110030",0.86,1.4,0.6,0.6],["50008",3.01,6.85,0.3,0.25],["40036",5.04,4.96,0.74,0.72],["40039",3.9,3.56,1.86,0.6],["40027",4.07,2.03,0.8,0.8]],"mic":null},
+ "H0090":{"src":"H0090","pma":"27.6.2.U","env":[6.85,7.5],"mesa":[3.42,3.75,1],"tc":[["columna",4.54,4],["lampara",3.04,1.98],["columna",1.54,4],["lampara",2.92,5.8]],"pi":[["40003",0.44,7.1,0.5,0.5],["110028",2.84,7.06,0.85,0.6],["110037",1.16,7.08,0.6,0.56],["110037",2.02,6.17,1.58,1.22],["40027",3.04,6.02,0.8,0.8],["10047",0.22,1.58,0.2,0.17],["10060",0.22,1.58,0.2,0.17],["110086",0.22,1.58,0.2,0.17],["110052",1.66,0.88,1,0.5],["40050",2.76,0.97,0.84,0.67],["60019",4.35,7.18,0.42,0.35],["50008",4.94,7.26,0.3,0.25],["110089",4.35,7.18,0.42,0.35],["80032",5.69,6.77,0.87,0.85],["40009",4.73,3.52,0.38,0.14],["20010",4.73,3.29,0.4,0.28],["110030",5.86,1.8,0.6,0.6],["50001",5.86,1.8,0.6,0.6],["50001",5.86,1.8,0.6,0.6],["110058",3.63,0.8,0.61,0.4],["40036",1.91,4.74,0.72,0.69],["10060",0.22,1.58,0.2,0.17]],"mic":null},
+ "H0091":{"src":"H0091","pma":"27.6.3","env":[5.07,6.72],"mesa":[2.54,3.36,1],"tc":[["columna",3.39,2.96],["lampara",1.22,3.87],["lampara",1.9,4.98],["columna",0.4,2.96]],"pi":[["40027",0.98,5.05,1.04,0.83],["40036",1.25,3.92,0.79,0.79]],"mic":null},
+ "H0092":{"src":"H0092","pma":"27.6.3","env":[6.93,7.45],"mesa":[3.46,3.73,1],"tc":[["columna",2.42,3.68],["lampara",3.37,2.65],["columna",5.43,3.68],["lampara",3.96,5.75]],"pi":[["110069",1.89,6.6,0.42,0.55],["110058",3.71,6.69,0.61,0.4],["50008",4.92,6.76,0.3,0.25],["110052",2.82,6.64,1,0.5],["110089",4.4,6.71,0.42,0.35],["50007",5.66,6.71,1,0.5],["40035",6.47,6.57,0.5,0.5],["110030",0.89,4.56,0.6,0.6],["110069",2.96,3.76,1.33,1.34],["40009",2.29,3.49,0.8,0.8],["20010",4.89,1.67,1.39,1.22],["50001",6.39,0.39,0.5,0.5],["110028",4.27,0.43,0.85,0.6],["40003",6.39,0.39,0.5,0.5],["110037",5.1,0.41,0.6,0.56],["110037",5.74,0.41,0.6,0.56],["110052",5.66,6.71,1,0.5],["40027",2.89,5.37,1.8,1.21],["40036",3.29,2.74,0.75,0.72]],"mic":null},
+ "H0096":{"src":"H0093","pma":"27.2.1/28.2.1","env":[7.68,5.53],"mesa":[3.84,2.77,1],"tc":[["columna",4,3.97],["lampara",4,1.52],["microscopio",1.64,2.74]],"pi":[["50008",1.63,4.88,0.3,0.25],["40049",0.5,4.77,0.66,0.5],["110028",0.44,4.04,0.85,0.6],["40056",2.18,4.73,0.53,0.57],["40051",0.43,3.33,0.84,0.67],["40043",1.74,2.98,1.6,1.49],["110052",2.04,2.09,1,0.5],["20010",1.29,1.78,0.4,0.27],["110037",1.2,1.1,0.6,0.56],["110037",1.87,1.09,0.6,0.56],["110030",6.15,4.8,0.6,0.6],["40006",3.42,4.77,0.3,0.49],["40019",2.83,4.73,0.53,0.57],["40007",4.1,3.36,0.65,0.85],["110027",4.1,3.08,0.14,0.25],["110094",3.1,2.07,0.55,0.53],["50001",5.56,1.51,0.42,0.35],["40026",3.98,0.68,1,0.5],["110089",5.56,1.51,0.42,0.35],["10054",5.45,0.66,0.6,0.5],["40003",2.88,0.7,0.5,0.5],["110052",3.98,0.68,1,0.5]],"mic":"40043"},
+ "H0095":{"src":"H0095","pma":"27.6.3","env":[6.36,7.41],"mesa":[3.18,3.71,1],"tc":[["columna",4.53,3.99],["lampara",3.81,5.09],["columna",1.53,3.99],["lampara",3.21,1.98]],"pi":[["40050",2.72,7.07,0.84,0.67],["40009",1.71,4,0.8,0.8],["110030",0.3,2.83,0.6,0.6],["110052",2.29,0.87,1,0.5],["110028",3.65,7.11,0.85,0.6],["40003",5.78,7.16,0.5,0.5],["110037",5.16,7.13,0.6,0.56],["110069",3.21,3.21,0.42,0.55],["20010",4.74,2.74,0.31,0.24],["110058",3.19,0.81,0.61,0.4],["110089",3.84,0.85,0.42,0.35],["50008",4.38,0.8,0.3,0.25],["50007",5.62,0.99,1,0.5],["110037",4.43,7.13,0.6,0.56],["110052",5.62,0.99,1,0.5],["10060",5.62,0.99,1,0.5]],"mic":null},
+ "H0097":{"src":"H0097","pma":"28.10.4","env":[7.77,5.42],"mesa":[4,2.68,1],"tc":[["columna",5.08,2.81],["lampara",4.67,3.97],["lampara",4.21,1.17],["columna",2.24,2.64]],"pi":[["110028",3.29,5.11,0.85,0.6],["40003",5.41,5.18,0.5,0.5],["40047",5.93,5.27,0.26,0.25],["110089",1.7,5.23,0.42,0.35],["110037",4.14,5.13,0.6,0.56],["110037",4.77,5.13,0.6,0.56],["40044",7.28,4.51,0.79,1.6],["110030",1.07,3.91,0.6,0.6],["110052",3.69,3.36,1,0.5],["40027",3.69,3.36,1,0.5],["40040",4,2.68,1.87,0.65],["20015",7.41,2.75,0.4,0.4],["110058",3.54,2.05,0.4,0.61],["20010",5.13,1.24,1.75,1.21],["40051",3.08,0.45,0.84,0.67],["50008",3.84,0.24,0.3,0.25],["40030",4.54,0.32,0.6,0.4],["110052",5.77,0.3,1.05,0.59],["50007",5.77,0.3,1.05,0.59],["110069",1.15,4.65,0.55,0.42],["40009",6.31,2.46,0.8,0.8],["60019",1.61,3.06,0.6,0.66]],"mic":null},
+ "H0098":{"src":"H0098","pma":"28.10.5","env":[7.68,5.44],"mesa":[3.55,2.72,1],"tc":[["lampara",3.35,4.03],["lampara",3.47,1.35],["columna",5.39,2.81]],"pi":[["110028",1.46,5.09,0.85,0.6],["50008",3.31,5.27,0.3,0.25],["110089",2.81,5.21,0.42,0.35],["40033",3.82,5.24,0.4,0.3],["40003",5.23,5.17,0.5,0.5],["40037",0.67,5.02,0.2,0.35],["110037",4.64,5.16,0.6,0.56],["110037",5.83,5.16,0.6,0.56],["40055",2.62,4.07,1.71,1.22],["80035",6.52,4.69,0.87,0.85],["40027",2.62,4.07,1.71,1.22],["40040",3.55,2.72,1.81,0.59],["20008",5.85,2.07,0.4,0.27],["110030",0.3,1.16,0.6,0.6],["110052",3.74,0.37,1,0.5],["40028",2.36,0.44,0.43,0.43],["40023",6.72,1.38,0.52,1.2],["110107",6.21,0.74,0.2,0.35],["40007",5.57,2.81,0.8,0.8],["40038",5.46,3.79,0.75,0.72],["110058",4.55,0.38,0.4,0.61]],"mic":null},
+ "H0168":{"src":"H0168","pma":"28.10.3","env":[7.69,4.8],"mesa":[3.85,2.4,1],"tc":[["lampara",4.01,1.21],["columna",4.01,3.61],["microscopio",1.65,2.41]],"pi":[["40049",0.51,4.43,0.66,0.5],["110028",0.45,3.71,0.85,0.6],["50008",1.64,4.55,0.3,0.25],["40019",2.84,4.4,0.53,0.57],["40056",2.19,4.4,0.53,0.57],["40043",1.75,2.65,1.6,1.49],["110052",2.05,1.76,1,0.5],["110094",3.11,1.74,0.55,0.54],["20010",1.29,1.46,0.4,0.28],["40026",4.15,0.34,1,0.5],["110037",1.25,0.77,0.6,0.56],["110037",1.93,0.77,0.6,0.56],["40003",2.89,0.36,0.5,0.5],["110052",4.15,0.34,1,0.5],["110030",6.16,4.47,0.6,0.6],["40051",5.23,4.37,0.84,0.67],["110089",5.47,0.35,0.42,0.35],["110021",4.11,2.75,0.12,0.22],["40007",4.12,3.01,0.66,0.86]],"mic":"40043"},
+ "H0169":{"src":"H0169","pma":"28.10.3","env":[7.34,4.81],"mesa":[3.67,2.4,1],"tc":[["lampara",4.01,1.21],["columna",4.01,3.61],["microscopio",1.65,2.41]],"pi":[["40049",0.51,4.43,0.66,0.5],["110028",0.46,3.71,0.85,0.6],["40019",2.85,4.4,0.53,0.57],["40056",2.19,4.4,0.53,0.57],["40043",1.75,2.65,1.59,1.49],["110052",2.05,1.76,1,0.5],["110094",3.12,1.74,0.55,0.54],["20010",1.29,1.46,0.4,0.28],["110037",1.46,0.77,0.6,0.56],["110037",2.14,0.77,0.6,0.56],["40003",2.89,0.36,0.5,0.5],["40007",4.12,3,0.65,0.85],["40026",4.14,0.34,1,0.5],["110052",4.14,0.34,1,0.5],["110030",6.16,4.47,0.6,0.6],["40051",5.36,4.38,0.84,0.67],["110089",5.93,0.36,0.42,0.35],["110021",4.11,2.74,0.13,0.21]],"mic":"40043"},
+ "H0170":{"src":"H0170","pma":"28.10.3","env":[7.68,4.82],"mesa":[3.84,2.41,1],"tc":[["lampara",4,1.22],["columna",4,3.62],["microscopio",1.64,2.42]],"pi":[["40049",0.71,4.49,0.66,0.5],["110028",0.44,3.72,0.85,0.6],["40043",1.44,2.42,1,1],["110052",2.04,1.77,1,0.5],["20010",1.31,1.48,0.4,0.28],["110037",1.47,0.74,0.6,0.56],["110037",2.15,0.74,0.6,0.56],["110094",3.1,1.75,0.55,0.54],["40003",2.88,0.37,0.5,0.5],["110022",4.09,2.76,0.13,0.22],["40026",4.14,0.35,1,0.5],["110052",4.14,0.35,1,0.5],["110030",6.15,4.48,0.6,0.6],["40051",5.27,4.39,0.84,0.67],["40007",4.1,3.02,0.66,0.86]],"mic":"40043"},
+ "H0171":{"src":"H0171","pma":"28.10.3","env":[7.68,5.21],"mesa":[3.84,2.6,1],"tc":[["lampara",4,1.6],["columna",4,4.01],["microscopio",1.64,2.81]],"pi":[["40049",1.24,4.87,0.66,0.5],["110028",0.44,4.11,0.85,0.6],["40043",1.44,2.81,1,1],["110052",2.04,2.16,1,0.5],["110037",1.42,1.16,0.6,0.56],["110037",2.1,1.16,0.6,0.56],["40003",2.88,0.76,0.5,0.5],["40007",4.1,3.41,0.66,0.86],["40026",4.14,0.74,1,0.5],["110052",4.14,0.74,1,0.5],["110030",6.15,4.87,0.6,0.6],["40051",5.29,4.79,0.84,0.67],["110021",4.1,3.41,0.66,0.86],["110094",3.1,2.14,0.55,0.54]],"mic":"40043"},
+ "H0172":{"src":"H0172","pma":"28.10.3","env":[6.57,7.8],"mesa":[3.29,3.9,1],"tc":[["microscopio",3.39,4.34],["columna",1.48,2.49],["lampara",1.39,5.93]],"pi":[["110030",0.52,7.38,0.6,0.6],["110058",1.76,7.38,0.4,0.61],["110085",2.47,7.49,0.75,0.3],["40051",3.33,7.4,0.84,0.67],["40026",1.48,6.18,0.8,0.8],["20010",2.69,5,0.4,0.28],["60019",0.87,3,0.61,0.66],["40007",1.38,3.09,0.65,0.86],["110036",0.77,1.25,0.7,0.6],["40003",2.93,1.24,0.5,0.5],["110037",1.53,1.28,0.6,0.56],["110037",2.21,1.28,0.6,0.56],["110028",5.08,7.31,0.85,0.6],["130007",0.43,5.49,0.27,1.44],["10052",3.62,4.66,1.13,0.42],["110052",3.84,1.22,1,0.5],["110069",4.77,1.32,0.43,0.55],["110021",1.75,4.34,0.97,0.18],["110094",3.21,5.03,0.55,0.54],["110052",3.62,4.66,1.13,0.42],["40043",3.55,3.81,0.14,0.16]],"mic":"40043"},
+ "H0173":{"src":"H0173","pma":"28.10.2","env":[5.91,7.18],"mesa":[2.96,3.59,0],"tc":[["lampara",3.59,3.11],["lampara",1.82,3.91],["columna",2.79,5.55],["columna",2.77,1.63]],"pi":[["50008",0.86,6.78,0.3,0.25],["40003",0.37,6.58,0.5,0.5],["110037",0.31,5.88,0.6,0.56],["110037",0.31,5.18,0.6,0.56],["110028",0.31,4.31,0.6,0.85],["50007",0.13,2.74,0.25,0.15],["40001CD",0.13,2.74,0.25,0.15],["110069",0.77,0.57,0.42,0.55],["40035",2.44,6.78,0.5,0.5],["80032",1.65,6.45,0.87,0.85],["20010",3.96,3.3,1.33,1.4],["40027",4.31,3.67,0.59,2.09],["110058",3.97,2.24,0.4,0.65],["20011",1.74,2.15,0.4,0.28],["40009",2.77,1.63,0.8,0.8],["40050",2.3,1.36,0.84,0.67],["80010",4.87,0.95,1.05,0.21],["110089",2.24,0.35,0.35,0.42],["110030",3.71,0.51,0.6,0.6]],"mic":null},
+ "H0174":{"src":"H0173ok","pma":"28.10.2","env":[5.71,7.28],"mesa":[2.85,3.64,0],"tc":[["columna",2.81,1.67],["columna",2.81,5.61]],"pi":[["50008",0.86,6.82,0.3,0.25],["40003",0.4,6.54,0.5,0.5],["40035",2.45,6.81,0.5,0.5],["80032",1.71,6.56,0.86,0.85],["110037",0.31,5.92,0.6,0.56],["110037",0.31,5.22,0.6,0.56],["110052",1.81,4.41,1,0.5],["50007",1.37,2.88,1.65,2.08],["40001CD",0.13,2.78,0.25,0.15],["50001",1.37,2.88,1.65,2.08],["40050",2.3,1.39,0.84,0.67],["110069",0.77,0.61,0.43,0.55],["110089",2.24,0.38,0.35,0.42],["60019",2.24,0.38,0.35,0.42],["110058",3.97,2.31,0.4,0.61],["80010",4.93,0.9,1.05,0.21],["110030",3.7,0.52,0.6,0.6],["110028",0.31,4.34,0.6,0.85],["40009",3.11,1.43,0.34,0.31]],"mic":null},
+ "H0175":{"src":"H0175","pma":"28.10.2","env":[7.74,5.57],"mesa":[3.87,2.79,1],"tc":[["lampara",4.05,3.99],["columna",5.44,2.96],["columna",1.35,3.19]],"pi":[["50035",0.67,5.4,0.29,0.18],["110030",0.3,1.84,0.6,0.6],["50001",2.76,4.6,2.1,1.21],["110028",3.78,5.26,0.85,0.6],["40017",1.27,5.39,0.41,0.37],["40003",5.95,5.3,0.5,0.5],["110089",2.76,4.6,2.1,1.21],["110037",4.57,5.28,0.6,0.56],["110037",5.3,5.28,0.6,0.56],["40001CD",5.59,4.48,0.25,0.15],["80032",6.58,4.75,0.87,0.85],["40036",4.15,3.9,0.78,0.72],["20002",6.59,3.86,0.8,0.6],["110052",3.26,3.61,1,0.5],["40052",1.56,2.97,0.63,0.63],["40005",1.66,2.84,0.61,0.67],["80010",6.15,1.38,1.05,0.2],["10060",3.91,1.33,2.78,1.22],["110086",3.91,1.33,2.78,1.22],["110086",3.91,1.33,2.78,1.22],["10047",1.5,0.72,0.43,0.55],["40001",6.16,0.66,0.64,0.48],["40014",3.91,0.69,0.5,0.5],["50039",5.2,0.64,0.4,0.4],["110058",2.11,2.03,0.61,0.4],["110085",0.76,0.69,0.75,0.3],["20010",1.83,3.55,0.17,0.17]],"mic":null},
+ "H0176":{"src":"H0176","pma":"28.10.4","env":[7.72,5.8],"mesa":[3.93,3.16,1],"tc":[["lampara",4.15,1.68],["lampara",4.15,4.65],["columna",2.22,3.16],["columna",5.66,4.41]],"pi":[["110028",3.25,5.48,0.85,0.6],["40003",5.36,5.55,0.5,0.5],["40047",5.88,5.64,0.26,0.25],["110089",1.65,5.6,0.42,0.35],["110069",1.11,5.1,0.55,0.43],["110030",1.02,4.36,0.6,0.6],["40027",3.64,3.81,1,0.5],["110052",3.64,3.81,1,0.5],["40040",3.93,3.16,1.81,0.6],["110058",3.48,2.5,0.4,0.61],["40009",6.1,3.16,0.8,0.8],["20010",5.25,1.57,1.4,1.21],["110052",5.8,0.86,1,0.5],["40051",3.03,0.99,0.84,0.67],["40044",7.24,4.84,0.79,1.6],["20015",7.35,3.2,0.4,0.4],["110037",4.08,5.5,0.6,0.56],["110037",4.72,5.5,0.6,0.56],["40040",3.93,3.16,1.81,0.6],["110069",4.28,2.46,0.43,0.55],["110088",1.65,5.6,0.42,0.35],["40036",5.76,4.34,0.75,0.72]],"mic":null},
+ "H0516":{"src":"H0516","pma":"27.6.3","env":[6.79,7.2],"mesa":[3.4,3.6,1],"tc":[["lampara",2.14,4.27],["columna",4.94,3.95],["columna",1.64,3.57],["lampara",3.3,1.81]],"pi":[["40003",0.3,6.84,0.5,0.5],["40005",5.44,6.98,0.4,0.3],["110037",1.08,6.92,0.6,0.56],["110037",1.72,6.92,0.6,0.56],["40050",4.64,6.84,0.84,0.67],["40036",2.31,4.42,0.72,0.93],["40009",4.65,4,0.47,0.53],["20010",4.83,2.81,0.4,0.28],["110030",6.49,2.64,0.6,0.6],["110058",3.33,0.61,0.61,0.4],["110058",6.01,0.61,0.61,0.4],["50007",2.19,0.68,0.3,0.25],["50008",2.19,0.68,0.3,0.25],["110052",4.2,0.67,1,0.5],["110089",2.71,0.65,0.42,0.35],["110069",5.11,0.74,0.42,0.55],["110028",3.67,6.83,0.85,0.6]],"mic":null},
+ "H0517":{"src":"H0517","pma":"27.6.2.TM","env":[6.68,7.5],"mesa":[3.49,4.02,1],"tc":[["lampara",3.16,5.32],["columna",4.97,3.85],["lampara",3.27,2.47],["columna",1.39,4.02]],"pi":[["110028",2.57,7.14,0.85,0.6],["50008",5.69,7.3,0.3,0.25],["40003",0.3,7.12,0.5,0.5],["50007",3.87,7.16,0.84,0.67],["110089",6.23,7.25,0.42,0.35],["110037",1.06,7.15,0.6,0.56],["110037",1.78,7.15,0.6,0.56],["40050",3.87,7.16,0.84,0.67],["40027",3.01,4.74,0.61,0.53],["110086",2.39,4.01,0.28,0.51],["10031",3.01,4.74,0.61,0.53],["40039",3.49,4.02,1.81,0.6],["20010",5.27,3.17,0.4,0.28],["110030",6.38,2.12,0.6,0.6],["110058",2.87,0.86,0.61,0.4],["50001",2.04,0.87,1,0.5],["110052",2.04,0.87,1,0.5],["40036",2.38,2.62,0.74,0.72],["110069",4.57,1,0.43,0.55],["60019",4.57,1,0.43,0.55],["40039",3.49,4.02,1.81,0.6]],"mic":null},
+ "H3040":{"src":"H3040","pma":"27.6.2","env":[6.38,7.24],"mesa":[3.19,3.62,1],"tc":[["columna",4.68,3.8],["columna",1.68,3.8],["lampara",3.92,5.18],["lampara",3.18,1.78]],"pi":[["110069",1.18,6.87,0.42,0.55],["110069",1.84,6.87,0.42,0.55],["110089",0.57,7.01,0.42,0.35],["50039",2.38,6.99,0.4,0.4],["110069",2.8,4.42,0.42,0.55],["110030",0.31,1.82,0.6,0.6],["50001",0.31,1.82,0.6,0.6],["10060",1.08,0.55,0.61,0.4],["40034",1.08,0.55,0.61,0.4],["110058",1.08,0.55,0.61,0.4],["10052",2.68,0.6,1,0.5],["110028",3.78,6.89,0.85,0.6],["110037",4.58,6.91,0.6,0.56],["110037",5.24,6.91,0.6,0.56],["40036",4.01,5.09,0.75,0.72],["40003",5.84,6.94,0.5,0.5],["20002",6.04,6.22,0.6,0.8],["110085",6.15,5.4,0.3,0.75],["40035",6.1,4.13,0.29,0.18],["50035",6.1,4.13,0.29,0.18],["40017",6.17,3.59,0.41,0.37],["40014",6.13,3.01,0.5,0.5],["40001",3.58,1.63,2.78,1.21],["40050",3.73,0.76,0.84,0.67],["10047",5.9,1.42,0.2,0.17],["40001CD",5.22,1.41,0.25,0.15],["40001CD",5.22,1.13,0.25,0.15],["40001CD",5.93,1.13,0.25,0.15],["90017CD",5.93,1.13,0.25,0.15],["40001CD",5.9,1.42,0.2,0.17],["130007",0.31,1.82,0.6,0.6],["110052",2.68,0.6,1,0.5],["10060",1.08,0.55,0.61,0.4],["40001CD",5.93,1.13,0.25,0.15]],"mic":null},
+ "H3041":{"src":"H3041","pma":"27.6.3","env":[6.93,7.49],"mesa":[3.8,4.16,1],"tc":[["columna",5.15,3.99],["lampara",3.44,5.53],["columna",2.39,4.63],["lampara",3.44,2.47]],"pi":[["110028",4.57,7.16,0.85,0.6],["40003",0.44,7.1,0.5,0.5],["110037",1.22,7.18,0.6,0.56],["110037",1.86,7.18,0.6,0.56],["40035",5.41,7.16,0.5,0.5],["80010",3.69,6.7,0.2,1.05],["110048",0.25,5.8,0.5,0.45],["40039",3.8,4.16,2.08,0.92],["40009",5.23,3.61,0.2,0.23],["20003",5.55,3.06,0.4,0.28],["110030",6.63,2.84,0.6,0.6],["110058",3.44,0.8,0.61,0.4],["50008",2.29,0.83,0.3,0.25],["110089",2.77,0.87,0.42,0.35],["110052",4.34,0.85,1,0.5],["40036",2.42,4.68,0.79,0.79],["40005",1.24,0.85,0.4,0.3],["50007",1.24,0.85,0.4,0.3],["10089",2.77,0.87,0.42,0.35],["40027",3.44,2.47,0.8,0.8],["10060",5.41,7.16,0.5,0.5]],"mic":null}
+};
+function planFor(bim){ return PLAN_DE704[bim] || PLAN_DE704[PLAN_ALIAS[bim]] || null; }
+
+/* ── Emplazamiento desde plano DE-704 ──────────────────────────────────────
+   Mapea las coordenadas del plano (origen esquina inf. izq. de la envolvente,
+   X derecha / Y arriba) a la escena (X derecha / Z hacia la puerta), tomando
+   el centro de la mesa como origen. Se elige la rotación de 90° que mejor
+   calza en el recinto real y, si la envolvente excede al recinto, se aplica un
+   factor uniforme a las posiciones (no a los tamaños). */
+const PLAN_CEIL = { lampara:'lamparaCialitica', columna:'columnaTecho', microscopio:'microscopio' };
+const PLAN_SKIP = new Set(['40040','40039','40027','40026','40009','40007','40043']);
+function planRot(p, th){ const c=Math.cos(th), s=Math.sin(th); return [p[0]*c+p[1]*s, -p[0]*s+p[1]*c]; }
+function layoutFromPlan(pab){
+  const P = planFor(pab.bim); if(!P) return false;
+  clearItems();
+  const mx=P.mesa[0], my=P.mesa[1], horiz=!!P.mesa[2];
+  const base=(u,v)=>[u-mx, -(v-my)];
+  // lado de anestesia = cabecera
+  let ax=0, ay=0, na=0;
+  for(const e of P.pi){ if(e[0]==='40036'||e[0]==='40038'||e[0]==='110028'){ const q=base(e[1],e[2]); ax+=q[0]; ay+=q[1]; na++; } }
+  const anes = na? [ax/na, ay/na] : null;
+  const raw = P.pi.map(e=>base(e[1],e[2])).concat(P.tc.map(a=>base(a[1],a[2])));
+  const mgx=hw-0.45, mgz=hd-0.45;
+  let best=null;
+  for(const th of [0, Math.PI/2, Math.PI, -Math.PI/2]){
+    let ex=0, ez=0;
+    for(const p of raw){ const q=planRot(p,th); ex=Math.max(ex,Math.abs(q[0])); ez=Math.max(ez,Math.abs(q[1])); }
+    let pref=0;
+    if(anes){ const a=planRot(anes,th); pref=(a[1]<0?0:0.06)+(a[0]<0?0:0.03); }
+    const score=Math.max(0,ex-mgx)+Math.max(0,ez-mgz)+pref;
+    if(!best || score<best.score) best={th,score,ex,ez};
+  }
+  const th=best.th;
+  const swapAxes = Math.abs(Math.cos(th))<0.5;
+  // se contrae SOLO el eje que desborda el recinto (el otro conserva la cota del plano)
+  const fx=Math.min(1, mgx/Math.max(best.ex,1e-3));
+  const fz=Math.min(1, mgz/Math.max(best.ez,1e-3));
+  const put=(u,v)=>{ const q=planRot(base(u,v),th); return clampRoom(q[0]*fx, q[1]*fz, 0.35); };
+  // misma transformación sin contraer al interior: la usan las instalaciones de las láminas PINS (muros incluidos)
+  lastPlanXf = { bim:pab.bim, raw:(u,v)=>{ const q=planRot(base(u,v),th); return [q[0]*fx, q[1]*fz]; } };
+  // mesa al centro · eje largo según el plano
+  const tdir=planRot(horiz?[1,0]:[0,-1], th);
+  const mesaRot = Math.abs(tdir[0])>Math.abs(tdir[1]) ? 90 : 0;
+  const tableType = P.pi.some(e=>e[0]==='40039') ? 'mesaTrauma' : 'mesaQuirurgica';
+  const tableRec = addItem(tableType, 0, 0, mesaRot);
+  if(/angio/i.test(pab.name) || (pab.code||'').startsWith('30')) tableRec.anchored=true;
+  // equipos de techo en sus anclajes reales
+  const cols=[];
+  for(const a of P.tc){
+    const type=PLAN_CEIL[a[0]]; if(!type) continue;
+    const [x,z]=put(a[1],a[2]);
+    const rec=addItem(type, x, z, faceCenterDeg(x,z));
+    rec.label = (a[0]==='lampara'?'Lámpara quirúrgica':a[0]==='columna'?'Columna de pabellón':'Microscopio de techo') + ' · anclaje DE-704';
+    if(type==='columnaTecho') cols.push(rec);
+  }
+  if(P.mic){ /* microscopio de techo declarado sin anclaje propio */
+    if(!P.tc.some(a=>a[0]==='microscopio')){ const [x,z]=put(mx-1.4,my+0.9); const rec=addItem('microscopio',x,z,faceCenterDeg(x,z)); rec.label='Microscopio de techo · '+P.mic; }
+  }
+  // equipos de piso en sus coordenadas reales
+  let laparo=null;
+  for(const e of P.pi){
+    const code=e[0]; if(PLAN_SKIP.has(code)) continue;
+    const name=PLAN_NAMES[code]||('Equipo '+code);
+    const [x,z]=put(e[1],e[2]);
+    const rec=addItem(classifyEquip(name), x, z, faceCenterDeg(x,z));
+    rec.label = name+' · '+code;
+    rec.planCode = code;
+    // huella del plano en ejes de escena (se permutan si el plano giró ±90°)
+    rec.planBox = swapAxes ? [e[4], e[3]] : [e[3], e[4]];
+    if(/^2001[01]$/.test(code)) laparo=rec;
+  }
+  // torre laparoscópica → módulos Storz en la columna más cercana
+  if(laparo && cols.length){
+    let cc=cols[0], dd=Infinity;
+    for(const c of cols){ const d=Math.hypot(c.root.position.x-laparo.root.position.x, c.root.position.z-laparo.root.position.z); if(d<dd){dd=d; cc=c;} }
+    cc.isCirugia=true; cc.modules=defaultStorzModules(); renderColumnModules(cc);
+  }
+  // ningún equipo puede quedar sobre la huella de la mesa (2,2 × 0,64 m + holgura)
+  const tHalfL=1.10, tHalfW=0.32, alongX=(mesaRot===90);
+  let pushed=0;
+  for(const rec of items){
+    if(rec===tableRec || rec.person || !rec.planCode) continue;
+    const p=rec.root.position;
+    const bx=(rec.planBox&&rec.planBox[0])||0.5, bz=(rec.planBox&&rec.planBox[1])||0.5;
+    const hu=(alongX? bx : bz)/2, hv=(alongX? bz : bx)/2;   // media huella en el marco de la mesa
+    let u=alongX? p.x : p.z, v=alongX? p.z : p.x;
+    if(Math.abs(u)<tHalfL+hu && Math.abs(v)<tHalfW+hv){
+      v = (v>=0? 1:-1) * (tHalfW+hv+0.05);
+      let nx = alongX? u : v, nz = alongX? v : u;
+      [nx,nz]=clampRoom(nx,nz,0.35);
+      p.set(nx, p.y, nz);
+      rec.root.rotation.y = faceCenterDeg(nx,nz)*Math.PI/180;
+      pushed++;
+    }
+  }
+  const patientRec = addPerson('paciente',0,0,mesaRot);
+  patientRec.tableRec = tableRec;
+  applyPatientPosition(patientRec, 'supine');
+  addStaff(10);
+  applyPeople();
+  lastPlanFit = { th, fx, fz, pushed, src:P.src, pma:P.pma, n:P.pi.length, tc:P.tc.length };
+  return true;
+}
+/* ══════════ Emplazamiento base normado · Pab 01–19 (planta cuadrada) ══════════
+   Referencia: puerta corredera de vano 200 cm en el muro Sur (+Z).
+   Al ingresar, en el techo: columna de cirugía al Sur (torre de laparoscopía),
+   columna de anestesia al Norte, lámpara de doble bástago al Oeste y lámpara
+   con monitor al Este. La mesa quirúrgica queda al centro, alineada al eje de
+   la puerta (punto de fuga). Cabeza del paciente al Norte → su derecha
+   anatómica es el Oeste (−X) y su izquierda el Este (+X). */
+const BASE_LAYOUT = { mirror:false };
+function mx_(x){ return BASE_LAYOUT.mirror ? -x : x; }
+function mr_(r){ return BASE_LAYOUT.mirror ? -r : r; }
+function armRot(x,z){ return faceCenterDeg(x,z) - 90; }   // equipos de techo: brazo en +X local
+
+const BASE_EQUIP = [
+  ['maquinaAnestesia', -0.95,-1.85,   0,'Máquina de anestesia · cabecera, derecha del paciente'],
+  ['aspirador',        -1.60,-2.55,   0,'Carro de aspiración · detrás de la máquina de anestesia'],
+  ['soporteSuero',     -0.85,-1.25,   0,'Porta suero · derecha de la cabecera'],
+  ['soporteSuero',      0.85,-1.25,   0,'Porta suero · izquierda de la cabecera'],
+  ['electrocirugia',   -1.62, 0.35,  90,'Electrobisturí / plataforma de energía · derecha del paciente'],
+  ['mesaInstrumental', -1.25, 1.95,   0,'Mesa arsenalera · pies del paciente, a la derecha'],
+  ['mesaMayo',          1.05, 0.20, -90,'Mesa de Mayo · izquierda del paciente, al centro'],
+  ['arcoC',            -2.05, 1.15,  55,'Arco en C · costado izquierdo del pabellón'],
+  ['carroAnestesia',    1.85, 1.95, 180,'Carro de anestesia · SE del pabellón'],
+  ['sillaAnestesista',  1.18, 2.05, 200,'Silla auxiliar de anestesia · junto al carro'],
+  ['sillaAnestesista', -0.24,-1.64,   0,'Silla de anestesista · cabecera'],
+];
+const BASE_STAFF = [
+  ['anestesista',   -0.24,-1.64,   0,'Anestesista · sentado en su silla', 1.70],
+  ['cirujanoNegro', -0.88,-0.25,  90,'Cirujano principal',                1.75],
+  ['cirujanoNegro',  0.88,-0.45, -90,'Cirujano ayudante',                 1.68],
+  ['tens',          -1.20, 1.32, 135,'TENS instrumentista · mesa arsenalera', 1.62],
+  ['tens',           1.22, 0.95,-100,'TENS de pabellón · mesa de Mayo',   1.58],
+  ['tens',           0.70, 2.15, 170,'TENS circulante',                   1.70],
+  ['enfermera',      1.98, 1.02,-140,'Enfermera de pabellón',             1.62],
+];
+let lastBaseFit = null;
+function layoutBase(pab){
+  clearItems();
+  const mesa = addItem('mesaQuirurgica', 0, 0, 0);
+  mesa.label='Mesa quirúrgica · centro, alineada al eje de la puerta';
+  // ── equipos de techo ──
+  const ccx=mx_(0), ccz=hd-1.25;
+  const colCir=addItem('columnaTecho', ccx, ccz, armRot(ccx,ccz));
+  colCir.label='Columna de cirugía (techo) · torre de laparoscopía';
+  colCir.isCirugia=true; colCir.modules=defaultStorzModules(); renderColumnModules(colCir);
+  const cax=mx_(0), caz=-hd+1.25;
+  const colAnes=addItem('columnaTecho', cax, caz, armRot(cax,caz));
+  colAnes.label='Columna de anestesia (techo)';
+  const lwx=mx_(-1.40);
+  const lampW=addItem('lamparaCialitica', lwx, 0, armRot(lwx,0));
+  lampW.label='Lámpara quirúrgica Oeste · dos bástagos de articulación';
+  const lex=mx_(1.40);
+  const lampE=addItem('lamparaMonitor', lex, 0, armRot(lex,0));
+  lampE.label='Lámpara quirúrgica Este · con monitor suspendido';
+  // ── mobiliario y equipos de piso ──
+  for(const [type,x,z,rot,label] of BASE_EQUIP){
+    const [px,pz]=clampRoom(mx_(x), z, 0.32);
+    const rec=addItem(type, px, pz, mr_(rot));
+    rec.label=label;
+  }
+  // ── empotrados a muro ──
+  const mwx=mx_(-(hw-0.34));
+  const meson=addItem('mesonTrabajo', mwx, -0.85, mr_(90));
+  meson.label='Mesón de trabajo · muro Oeste';
+  const pcx=mx_(1.58);
+  const pc=addItem('computadorEmpotrado', pcx, hd-0.28, 180);
+  pc.label='Computador empotrado · a la derecha de la puerta';
+  // ── paciente + equipo clínico ──
+  const patientRec=addPerson('paciente',0,0,0);
+  patientRec.tableRec=mesa;
+  applyPatientPosition(patientRec,'supine');
+  for(const [key,x,z,rot,label,hgt] of BASE_STAFF){
+    const [px,pz]=clampRoom(mx_(x), z, 0.28);
+    addPerson(key, px, pz, mr_(rot), { label, height:hgt, gender:(hgt>=1.66?'M':'F'), staff:true });
+    staffCount++;
+  }
+  applyPeople(); applyDrapes();
+  lastBaseFit={ n:BASE_EQUIP.length+2, staff:BASE_STAFF.length, mirror:BASE_LAYOUT.mirror };
+}
+let lastPlanFit = null, planNote = null, lastPlanXf = null;
+
 function layoutPabellon(pab){
+  if(pab.square){ layoutBase(pab); return; }
+  if(layoutFromPlan(pab)) return;
   clearItems();
   const list = (EQUIP_BY_BIM[pab.bim] || []).slice();
   // expand to individual units, classify, split ceiling vs floor
@@ -1583,7 +2120,9 @@ function layoutPabellon(pab){
   floorUnits.forEach((u,idx)=>{ const s = idx<14? slots1[idx] : slots2[idx-14];
     if(s){ const [x,z]=clampRoom(s[0],s[1],0.35); addItem(u.key, x, z, s[2]); } });
   // patient on the table
-  addPerson('paciente',0,0,0);
+  const patientRec = addPerson('paciente',0,0,0);
+  patientRec.tableRec = tableRec;
+  applyPatientPosition(patientRec, 'supine');
   // 10 clinical staff
   addStaff(10);
   applyPeople();
@@ -1620,6 +2159,25 @@ const meRack=document.getElementById('me-rack');
 const mePalette=document.getElementById('me-palette');
 const meTrash=document.getElementById('me-trash');
 const selMods=document.getElementById('sel-mods');
+const selPosture=document.getElementById('sel-posture');
+const postPanel=document.getElementById('postPanel');
+const ppList=document.getElementById('pp-list');
+function openPostPanel(){ if(!selected||selected.type!=='paciente') return; renderPostPanel(); postPanel.classList.add('show'); }
+function closePostPanel(){ postPanel.classList.remove('show'); }
+document.getElementById('pp-close').onclick=closePostPanel;
+selPosture.onclick=()=>{ postPanel.classList.contains('show') ? closePostPanel() : openPostPanel(); };
+function renderPostPanel(){
+  const rec=selected; if(!rec||rec.type!=='paciente') return;
+  const cur=rec.position||'supine';
+  ppList.innerHTML='';
+  for(const [key,name,desc] of POS_LIST){
+    const b=document.createElement('button');
+    b.className='pp-item'+(key===cur?' on':'');
+    b.innerHTML=`<span class="n">${name}</span><span class="d">${desc}</span>`;
+    b.onclick=()=>{ applyPatientPosition(rec,key); renderPostPanel(); };
+    ppList.appendChild(b);
+  }
+}
 let dragMod=null;
 function openModEditor(){ if(!selected||!selected.isCirugia) return; renderModEditor(); modEditor.classList.add('show'); }
 function closeModEditor(){ modEditor.classList.remove('show'); }
@@ -1687,13 +2245,15 @@ function select(rec){
   selbar.classList.add('show');
   selPos.style.display = rec.ceiling ? 'inline-flex' : 'none';
   selMods.style.display = rec.isCirugia ? 'inline-flex' : 'none';
+  selPosture.style.display = rec.type==='paciente' ? 'inline-flex' : 'none';
+  if(rec.type!=='paciente') closePostPanel(); else renderPostPanel();
   setPositionMode(false);
   if(!rec.isCirugia) closeModEditor();
   renderList();
 }
 function deselect(){
   selected=null; boxHelper.visible=false; selbar.classList.remove('show');
-  setPositionMode(false); closeModEditor(); renderList();
+  setPositionMode(false); closeModEditor(); closePostPanel(); renderList();
 }
 function refreshHelper(){ if(selected){ boxHelper.setFromObject(selected.root); } }
 
@@ -1756,6 +2316,13 @@ renderer.domElement.addEventListener('pointerup', e=>{
 function rotateSel(d){ if(!selected) return; selected.root.rotation.y += d*Math.PI/180; refreshHelper(); }
 document.getElementById('sel-rl').onclick=()=>rotateSel(-15);
 document.getElementById('sel-rr').onclick=()=>rotateSel(15);
+function scaleSel(f){ if(!selected) return;
+  const k=Math.max(0.35,Math.min(2.6,(selected.root.scale.x||1)*f));
+  selected.root.scale.setScalar(k); refreshHelper(); }
+document.getElementById('sel-sm').onclick=()=>scaleSel(1/1.08);
+document.getElementById('sel-bg').onclick=()=>scaleSel(1.08);
+document.getElementById('sel-sc1').onclick=()=>{ if(!selected) return;
+  const h=selected.height; selected.root.scale.setScalar(selected.person&&h?h/1.72:1); refreshHelper(); };
 document.getElementById('sel-dup').onclick=()=>{
   if(!selected) return;
   const s=selected, p=s.root.position, r=s.root.rotation.y*180/Math.PI;
@@ -1772,11 +2339,21 @@ window.addEventListener('keydown', e=>{
   if(!selected) return;
   if(e.key==='q'||e.key==='Q') rotateSel(-15);
   else if(e.key==='e'||e.key==='E') rotateSel(15);
+  else if(e.key==='+'||e.key==='='){ scaleSel(1.08); }
+  else if(e.key==='-'||e.key==='_'){ scaleSel(1/1.08); }
   else if(e.key==='Delete'||e.key==='Backspace'){ document.getElementById('sel-del').click(); }
 });
 
 /* ============================================================ VISIBILITY  */
 let peopleVisible=true, wallsVisible=true, ceilingVisible=true, gridVisible=true;
+let drapesVisible=true, instrVisible=true;
+function applyDrapes(){
+  items.forEach(i=>i.root.traverse(o=>{
+    if(o.name==='campo')        o.visible = drapesVisible && !o.userData.poseHide;
+    else if(o.name==='instrumental') o.visible = instrVisible;
+  }));
+  refreshHelper();
+}
 function applyPeople(){ items.forEach(i=>{ if(i.cat==='per'){ i.root.visible = peopleVisible && i.hidden!==true; }}); }
 function autoWalls(){ // muros frontales translúcidos, del fondo sólidos
   if(!wallGroup) return;
@@ -1876,15 +2453,25 @@ function focusOn(rec){
 
 /* ---- top toolbar ---- */
 const bWalls=document.getElementById('b-walls'), bCeil=document.getElementById('b-ceiling'),
-      bGrid=document.getElementById('b-grid'), bPeople=document.getElementById('b-people');
+      bGrid=document.getElementById('b-grid'), bPeople=document.getElementById('b-people'),
+      bDrapes=document.getElementById('b-drapes'), bInstr=document.getElementById('b-instr'),
+      bMirror=document.getElementById('b-mirror');
 function syncTop(){
   bWalls.classList.toggle('on',wallsVisible);
   bCeil.classList.toggle('on',ceilingVisible);
   bGrid.classList.toggle('on',gridVisible);
   bPeople.classList.toggle('on',peopleVisible);
+  bDrapes.classList.toggle('on',drapesVisible);
+  bInstr.classList.toggle('on',instrVisible);
+  bMirror.classList.toggle('on',BASE_LAYOUT.mirror);
 }
+bDrapes.onclick=()=>{ drapesVisible=!drapesVisible; syncTop(); applyDrapes(); };
+bInstr.onclick=()=>{ instrVisible=!instrVisible; syncTop(); applyDrapes(); };
+bMirror.onclick=()=>{ BASE_LAYOUT.mirror=!BASE_LAYOUT.mirror; syncTop(); setPabellon(pabIndex); };
 bWalls.onclick=()=>{ wallsVisible=!wallsVisible; syncTop(); autoWalls(); };
 bCeil.onclick=()=>{ ceilingVisible=!ceilingVisible; if(ceiling) ceiling.visible=ceilingVisible; syncTop(); };
+const bInst=document.getElementById('b-inst');
+bInst.onclick=()=>{ if(bInst.disabled) return; instVisible=!instVisible; bInst.classList.toggle('on',instVisible); drawInst(); };
 bGrid.onclick=()=>{ gridVisible=!gridVisible; if(grid) grid.visible=gridVisible; syncTop(); };
 bPeople.onclick=()=>{ peopleVisible=!peopleVisible; syncTop(); applyPeople();
   if(!peopleVisible && selected && selected.cat==='per') deselect(); renderList(); };
@@ -1954,6 +2541,49 @@ document.getElementById('b-top').onclick=()=>{
   camera.position.set(0.01,Math.max(ROOM.w,ROOM.d)*1.6,0.01); controls.target.set(0,0,0);
 };
 
+/* ---- instalaciones de las láminas PINS (SHARED_DATA/pabellon_instalaciones.js · _DEV/planos_pins/extraer_pab.py) ---- */
+function instPab(bim){ const D=window.PABELLON_INSTALACIONES; return (D && D.pabellones && D.pabellones[bim]) || null; }
+let instVisible=false, instGroup=null;
+const INST_COL={ EQ_:0xf59e0b, CDE:0x3b82f6, RS2:0x8b5cf6, CCT:0xef4444, ELE:0x22c55e, ALU:0xeab308, GCL:0x14b8a6 };
+function instLabel(txt,col){
+  const c=document.createElement('canvas'); c.width=256; c.height=64; const x=c.getContext('2d');
+  x.fillStyle='rgba(15,22,32,.82)'; x.fillRect(0,8,256,48); x.fillStyle='#'+col.toString(16).padStart(6,'0'); x.fillRect(0,8,6,48);
+  x.font='bold 26px system-ui,sans-serif'; x.fillStyle='#e7edf3'; x.fillText(txt,14,42);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));
+  sp.scale.set(0.62,0.155,1); sp.renderOrder=5; return sp;
+}
+function drawInst(){
+  if(instGroup){ scene.remove(instGroup); instGroup=null; }
+  const p=PABELLONES[pabIndex], INS=instPab(p.bim);
+  const ok = !!(INS && lastPlanXf && lastPlanXf.bim===p.bim);
+  bInst.disabled=!ok; bInst.style.opacity=ok?1:.45;
+  bInst.title = ok ? `Instalaciones · lámina PINS ${INS.lamina} · ${INS.instalaciones.length} puntos · calce ±${Math.round(INS.ajuste.residuo_max_m*100)} cm · cielo ${INS.altura_cielo_m} m`
+              : INS ? `Lámina PINS ${INS.lamina}: aplica la altura de cielo (${INS.altura_cielo_m} m); los puntos se ubican sobre el emplazamiento DE-704 y este pabellón usa planta cuadrada`
+                    : 'Sin lámina PINS de instalaciones para este pabellón';
+  if(!instVisible || !ok) return;
+  instGroup=new THREE.Group(); scene.add(instGroup);
+  const vistos={};
+  for(const it of INS.instalaciones){
+    if(it.x==null) continue;
+    let [x,z]=lastPlanXf.raw(it.x,it.y);
+    x=Math.max(-hw,Math.min(hw,x)); z=Math.max(-hd,Math.min(hd,z));
+    // muro: si está a menos de 0,5 m de uno, se pega a él (el rótulo del plano va junto al símbolo, no encima).
+    // Lejos de los muros y sin altura = terminación en cielo (caja que alimenta la columna / lámpara / microscopio).
+    const dW=[hw-x, x+hw, hd-z, z+hd], m=Math.min(...dW);
+    const techo = it.cod.startsWith('EQ_') || /Techo/i.test(it.cod) || (m>=0.5 && it.h==null);
+    if(!techo && m<0.5){ const k=dW.indexOf(m); if(k===0)x=hw-0.03; else if(k===1)x=-hw+0.03; else if(k===2)z=hd-0.03; else z=-hd+0.03; }
+    const y = techo ? ROOM.h-0.03 : (it.h!=null ? it.h : 1.2);
+    const col=INST_COL[it.cod.slice(0,3)]||0x94a3b8;
+    const mk = techo ? cyl(0.09,0.09,0.03,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.35}))
+                     : box(0.12,0.12,0.04,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.35}));
+    if(!techo && (Math.abs(Math.abs(x)-hw)<0.05)) mk.rotation.y=Math.PI/2;
+    at(mk,x,y,z); instGroup.add(mk);
+    const key=it.cod+'|'+Math.round(x*4)+'|'+Math.round(z*4);
+    if(vistos[key]) continue; vistos[key]=1;
+    const lb=instLabel(it.cod.replace(/_Techo$/,'')+(it.h!=null&&!techo?' · h '+it.h:''),col); at(lb,x,y+(techo?-0.18:0.16),z); instGroup.add(lb);
+  }
+}
+
 /* ---- pabellón selector ---- */
 const pabSel=document.getElementById('pabsel');
 const dimEl=document.getElementById('dim');
@@ -1965,12 +2595,39 @@ function frameRoom(){
 }
 function setPabellon(i){
   pabIndex=i; const p=PABELLONES[i];
-  ROOM.w=p.w; ROOM.d=p.d; buildRoom();
+  const INS = instPab(p.bim);
+  ROOM.w=p.w; ROOM.d=p.d; ROOM.h = (INS && INS.altura_cielo_m) || 3.0; buildRoom();
   hw=ROOM.w/2; hd=ROOM.d/2;
+  lastPlanXf=null;
   layoutPabellon(p);
+  const fit = (!p.square && planFor(p.bim)) ? lastPlanFit : null;
+  const contraido = fit && (fit.fx<0.999 || fit.fz<0.999);
+  const badge = p.square
+    ? ` · <span style="color:#5eead4">planta cuadrada · emplazamiento base${BASE_LAYOUT.mirror?' · espejado':''}</span>`
+    : (fit ? ` · <span style="color:${contraido?'#fbbf24':'#5eead4'}">emplazamiento DE-704${contraido?' · ajustado':''}</span>` : '');
   if(typeof vistaAP!=='undefined'&&vistaAP) encuadreFrontal();
-  dimEl.innerHTML=`◱ ${p.w.toFixed(2)} × ${p.d.toFixed(2)} m · ${p.sup.toFixed(1)} m²${p.approx?' *':''} · h 3,0 m`;
-  dimEl.title=(p.approx?'* medida aproximada · '+(p.note||'variante del código '+p.code):'geometría real DXF · '+p.bim);
+  dimEl.innerHTML=`◱ ${p.w.toFixed(2)} × ${p.d.toFixed(2)} m · ${p.sup.toFixed(1)} m²${p.approx?' *':''} · `
+    + (INS && INS.altura_cielo_m ? `<span title="Altura de cielo de la lámina PINS ${INS.lamina}${INS.altura_cielo_fuente&&INS.altura_cielo_fuente!=='lámina'?' ('+INS.altura_cielo_fuente+')':''}" style="color:#5eead4">h ${INS.altura_cielo_m.toFixed(2).replace('.',',')} m</span>` : 'h 3,0 m (referencial)')+badge;
+  drawInst();
+  if(fit){
+    const pct=v=>Math.round(v*100)+'%';
+    planNote = 'Emplazamiento del plano DE-704 (bloque '+fit.src+(fit.pma?' · PMA '+fit.pma:'')+'): '
+      + fit.tc+' anclajes de techo y '+fit.n+' equipos de piso con coordenadas del plano.'
+      + (contraido ? '\n\nLa envolvente de equipos dibujada excede el recinto de arquitectura: las posiciones se contrajeron al '
+          + (fit.fx<0.999?'eje X '+pct(fit.fx):'') + (fit.fx<0.999&&fit.fz<0.999?' y al ':'') + (fit.fz<0.999?'eje Z '+pct(fit.fz):'')
+          + '. Las distancias a la mesa son menores que en el plano.' : '')
+      + (fit.pushed ? '\n'+fit.pushed+' equipo(s) se corrieron al borde de la huella de la mesa para evitar solape.' : '')
+      + '\n\nLa orientación de cada equipo de piso NO está en el plano (huellas = cajas envolventes): se estima mirando hacia la mesa.';
+  } else if(p.square){
+    planNote = 'Planta cuadrada ('+p.w.toFixed(2)+' × '+p.d.toFixed(2)+' m · '+p.sup.toFixed(1)+' m² de la lámina) con emplazamiento base normado.'
+      + '\n\n· Puerta corredera de vano 200 cm al Sur; la mesa quirúrgica se alinea a su eje, cabeza del paciente al Norte.'
+      + '\n· Techo: columna de cirugía al Sur (torre de laparoscopía montada), columna de anestesia al Norte, lámpara de doble bástago al Oeste y lámpara con monitor al Este.'
+      + '\n· Piso: anestesia y aspiración a la cabecera (derecha del paciente), electrobisturí a la derecha, Mayo a la izquierda, arsenalera a los pies, arco en C al costado, carro de anestesia al SE, mesón al Oeste y computador empotrado junto a la puerta.'
+      + '\n· Dotación: 1 enfermera (azul), 3 TENS (celeste), 2 cirujanos (negro), 1 anestesista sentado y el paciente sobre la mesa.'
+      + '\n\nLa derecha anatómica del paciente queda al Oeste; usa «⇄ Espejar» para invertir la disposición Este–Oeste.';
+  } else { planNote = null; }
+  dimEl.title=(p.approx?'* medida aproximada · '+(p.note||'variante del código '+p.code):'geometría real DXF · '+p.bim)+(planNote?'\n\n'+planNote:'');
+  dimEl.style.cursor=planNote?'help':'';
   pabSel.value=i;
   renderList();
   autoWalls();
@@ -2042,9 +2699,9 @@ const ISO_DATA = {
   7:{label:'ISO Clase 7 — Flujo Mixto', norm:'ISO 14644-1 / ASHRAE 170', airflow:'Flujo mixto turbulento · HEPA techo', acph:'25–75 ren./h', uso:'Cirugía general, oftalmología, urología, ORL, angiografía.'},
 };
 const AREAS_APOYO = [
-  {tipo:'Bodega Equipamiento', nombre:'Bodega Eq. Enchufados / Mantenimiento', cod:'27.8.2 / 28.12.2', ubic:'Zona Angiografía — Piso 2', m2:'118,16 m²', accent:'#0d9488', desc:'Equipos médicos enchufables en custodia y equipos en mantención programada.'},
-  {tipo:'Bodega Equipamiento', nombre:'Bodega de Equipos', cod:'27.8.1 / 28.12.1', ubic:'Zona Angiografía — Piso 2', m2:'77,53 m²', accent:'#0d9488', desc:'Equipos médicos móviles asignados a pabellones del complejo quirúrgico.'},
-  {tipo:'Farmacia de Pabellón', nombre:'Farmacia de Pabellón', cod:'27.4 / 28.5 / 28.12.3', ubic:'Bloque inferior — Piso 2', m2:'85,14 + 65,06 m²', accent:'#c2410c', desc:'Bodega Insumos y Anestésicos + Recepción de Insumos.'},
+  {tipo:'Bodega Equipamiento', nombre:'Bodega Eq. Enchufados / Mantenimiento', cod:'27.8.2 / 28.12.2', bim:'H0102', ubic:'Zona Angiografía — Piso 2', m2:'118,16 m²', accent:'#0d9488', desc:'Equipos médicos enchufables en custodia y equipos en mantención programada.', forma:'Planta rectangular · estanterías en muro poniente y testero norte.'},
+  {tipo:'Bodega Equipamiento', nombre:'Bodega de Equipos', cod:'27.8.1 / 28.12.1', bim:'H0103', ubic:'Zona Angiografía — Piso 2', m2:'77,53 m²', accent:'#0d9488', desc:'Equipos médicos móviles asignados a pabellones del complejo quirúrgico.', forma:'Planta en zigzag: espina oriente de doble altura con dos brazos hacia poniente.'},
+  {tipo:'Farmacia de Pabellón', nombre:'Botiquín Farmacia', cod:'27.8.3 / 28.12.3 / 27.4.2 / 28.5.2', bim:'H0099 / H1873', ubic:'Bloque inferior — Piso 2', m2:'85,14 + 65,06 m²', accent:'#c2410c', desc:'Bodega Insumos y Anestésicos + Recepción de Insumos.', forma:'Planta en L: bodega de anestésicos al poniente y recepción de insumos al oriente, que baja hasta la clínica.'},
 ];
 const RAD_SVG_PLOM='<svg viewBox="0 0 100 100" width="22" height="22"><circle cx="50" cy="50" r="49" fill="#FFDE21"/><circle cx="50" cy="50" r="46" fill="none" stroke="#111" stroke-width="5"/><path fill="#111" d="M45.5,42.2L31.25,17.5A37.5,37.5,0,0,1,68.75,17.5L54.5,42.2A9,9,0,0,0,45.5,42.2Z"/><path fill="#111" d="M45.5,57.8L31.25,82.5A37.5,37.5,0,0,1,12.5,50L41,50A9,9,0,0,0,45.5,57.8Z"/><path fill="#111" d="M59,50L87.5,50A37.5,37.5,0,0,1,68.75,82.5L54.5,57.8A9,9,0,0,0,59,50Z"/><circle cx="50" cy="50" r="9" fill="#111"/></svg>';
 const RAD_SVG_NOPL='<svg viewBox="0 0 100 100" width="22" height="22"><circle cx="50" cy="50" r="49" fill="#f1f5f9"/><circle cx="50" cy="50" r="46" fill="none" stroke="#94a3b8" stroke-width="4"/><path fill="#94a3b8" d="M45.5,42.2L31.25,17.5A37.5,37.5,0,0,1,68.75,17.5L54.5,42.2A9,9,0,0,0,45.5,42.2Z"/><path fill="#94a3b8" d="M45.5,57.8L31.25,82.5A37.5,37.5,0,0,1,12.5,50L41,50A9,9,0,0,0,45.5,57.8Z"/><path fill="#94a3b8" d="M59,50L87.5,50A37.5,37.5,0,0,1,68.75,82.5L54.5,57.8A9,9,0,0,0,59,50Z"/><circle cx="50" cy="50" r="9" fill="#94a3b8"/><circle cx="50" cy="50" r="47" fill="none" stroke="#ef4444" stroke-width="6"/><line x1="18" y1="18" x2="82" y2="82" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/></svg>';
@@ -2141,10 +2798,34 @@ function buildLegend(){
     +'<span class="qb-legit"><span class="qb-alert" style="position:static;box-shadow:none">⚠ Rx</span> Conflicto Rx / blindaje</span></div>';
 }
 function apoyoSil(i){
+  /* siluetas a la forma real de planta (lámina piso 2) · estanterías en trazo sólido */
   var shapes=[
-    '<rect x="10" y="6" width="44" height="32" rx="1.5"/>',
-    '<rect x="44" y="4" width="12" height="36" rx="1"/><rect x="8" y="4" width="48" height="9" rx="1"/><rect x="20" y="19" width="36" height="8" rx="1"/><rect x="8" y="31" width="48" height="9" rx="1"/>',
-    '<rect x="6" y="6" width="52" height="18" rx="1.5"/><rect x="28" y="6" width="30" height="32" rx="1.5"/>'
+    // H0102 · Bodega Eq. Enchufados — rectángulo vertical (≈0,69 de proporción)
+    '<rect x="18.3" y="2" width="27.4" height="40" rx="0.6"/>'
+      +'<rect class="sh" x="19.3" y="4.2" width="2.4" height="20"/>'      // muro O · batería superior
+      +'<rect class="sh" x="19.3" y="28.4" width="2.4" height="12.4"/>'   // muro O · batería inferior
+      +'<rect class="sh" x="24.6" y="2.7" width="18.6" height="2.3"/>'    // muro N
+      +'<rect class="sh" x="43.3" y="27" width="2.4" height="4.6"/>',     // muro E · unidad aislada
+    // H0103 · Bodega de Equipos — planta en zigzag (dos brazos al poniente)
+    '<polygon points="48.1,2 62,2 62,42 2,42 2,31.7 48.1,31.7 48.1,25.6 21.8,25.6 21.8,15.7 48.1,15.7"/>'
+      +'<rect class="sh" x="59.4" y="2.8" width="2.4" height="9.2"/>'     // muro E · superior
+      +'<rect class="sh" x="59.4" y="16.6" width="2.4" height="24.6"/>'   // muro E · inferior
+      +'<rect class="sh" x="22.6" y="23.2" width="24.6" height="2.3"/>'   // brazo medio · muro S
+      +'<rect class="sh" x="22.6" y="16" width="6.2" height="2.3"/>'      // brazo medio · muro N
+      +'<rect class="sh" x="2.8" y="33.4" width="2.4" height="8"/>'       // brazo inferior · muro O
+      +'<rect class="sh" x="2.8" y="32.4" width="6.4" height="2.2"/>',    // brazo inferior · muro N
+    // H0099 / H1873 · Botiquín Farmacia — planta en L (ala poniente + bloque pleno al oriente)
+    '<polygon points="2,4 62,4 62,40.4 31.6,40.4 31.6,28.8 2,28.8"/>'
+      +'<rect class="sh" x="2.8" y="5.6" width="2.4" height="22.4"/>'     // ala O · muro poniente
+      +'<rect class="sh" x="6.2" y="4.7" width="16.4" height="1.8"/>'     // ala O · muro N
+      +'<rect class="sh" x="6.4" y="25.8" width="11.6" height="2.2"/>'    // ala O · muro S
+      +'<rect class="sh" x="10.6" y="10.4" width="12.4" height="6.4"/>'   // ala O · estantes ME 4.2
+      +'<rect class="sh" x="29.2" y="7.6" width="2.4" height="31"/>'      // muro interior de la L
+      +'<rect class="sh" x="37.8" y="10.2" width="6.6" height="17.6"/>'   // bloque central ME 4.2
+      +'<rect class="sh" x="48.2" y="6" width="5.4" height="22.6"/>'      // racks ACH 12E
+      +'<rect class="sh" x="58.4" y="6.2" width="3.4" height="12"/>'      // muro E
+      +'<rect class="sh" x="44" y="38" width="16" height="2.2"/>'         // ala S · muro sur
+      +'<rect class="sh" x="33" y="30" width="2.4" height="9"/>'
   ];
   return '<svg class="sc-sil" viewBox="0 0 64 44" width="58" height="40" aria-hidden="true">'+(shapes[i]||shapes[1])+'</svg>';
 }
@@ -2154,8 +2835,11 @@ function buildSupport(){
       +'<div class="sc-sil-wrap" style="color:'+s.accent+'">'+apoyoSil(i)+'</div>'
       +'<div class="sc-body"><div class="sc-type">'+s.tipo+'</div><div class="sc-name">'+s.nombre+'</div>'
       +'<div class="sc-meta"><span class="sc-badge"><strong>'+s.m2+'</strong></span>'
-      +'<span class="sc-badge" style="font-family:monospace;background:#e0f2fe;color:#0369a1;font-size:9px">'+s.cod+'</span></div>'
-      +'<div class="sc-desc">'+s.ubic+' · '+s.desc+'</div></div></div>';
+      +'<span class="sc-badge" style="font-family:monospace;background:#e0f2fe;color:#0369a1;font-size:9px">'+s.cod+'</span>'
+      +(s.bim?'<span class="sc-badge" style="font-family:monospace;background:#f1f5f9;color:#475569;font-size:9px">BIM '+s.bim+'</span>':'')+'</div>'
+      +'<div class="sc-desc">'+s.ubic+' · '+s.desc+'</div>'
+      +(s.forma?'<div class="sc-desc" style="color:#64748b">'+s.forma+'</div>':'')
+      +'</div></div>';
   }).join('');
 }
 
@@ -2326,10 +3010,6 @@ window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&qbDrawer.classList.c
 
 buildLegend(); buildStats(); buildSchematic(); buildSupport();
 window.QB={showRoom,showMap};
-window.QB.debugAP=()=>({cam:camera.position.toArray().map(x=>+x.toFixed(2)),
-  tgt:controls.target.toArray().map(x=>+x.toFixed(2)), aspect:+camera.aspect.toFixed(2),
-  walls:(wallGroup?wallGroup.children:[]).map(w=>({n:(w.userData.normal||{toArray:()=>[]}).toArray(),
-    op:+(((w.userData.mats||[])[0]||{}).opacity??1).toFixed(2), vis:w.visible}))});
 
 /* ── COMPLEJO 3D · gemelo digital del Piso 2 ──────────────────────────────
    Vive en assets/quirobox-complejo.js y se carga la primera vez que se abre:
@@ -2358,6 +3038,10 @@ buildRoom();
 setPabellon(0);
 frameRoom();
 document.getElementById('loading').style.display='none';
+window.__QB={ showRoom, items, applyPatientPosition, select, camera, controls, renderer, THREE,
+  get patient(){ return items.find(i=>i.type==='paciente'); },
+  look(){ const t=items.find(i=>i.type==='paciente'); const p=t?t.root.position:{x:0,z:0};
+    controls.target.set(p.x,1.0,p.z); camera.position.set(p.x+2.6,2.4,p.z+2.8); controls.update(); } };
 
 function loop(){
   requestAnimationFrame(loop);
