@@ -142,6 +142,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
 /* ── RESPONSIVE ─────────────────────────── */
 @media (max-width: 640px) {
   .header-title { font-size: 15px; } .header-subtitle { display: none; }
+  .header-inner { flex-wrap: wrap; height: auto; padding: 10px 0; } .header-search { order: 9; flex: 1 1 100%; max-width: none; } .header-actions { margin-left: auto; }
+  .stats-inner { overflow-x: auto; }
   .stat-item { padding: 10px 14px; gap: 8px; } .stat-num { font-size: 18px; } .stat-icon-wrap { width: 32px; height: 32px; }
   .grid-container { padding: 12px 12px 32px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
   .modal-info-grid { grid-template-columns: repeat(2,1fr); }
@@ -746,12 +748,13 @@ function abbrevBrand(raw) {
 }
 
 // ── ILUSTRACIONES DE CAJAS (data/quirurbox_iconos.js) ───────────────
-// Pictograma por NOMBRE de caja (18 motivos, reglas de keywords ajustadas
-// a la matriz HDS) en duotono blanco sobre el gradiente de la especialidad.
+// Zona del cuerpo + instrumento, según el NOMBRE de la caja, sobre el color
+// de la especialidad (opción 3, elegida el 24-12-2026).
 function getIllustration(box, size) {
-  if (!window.QuirurBox) return '';
-  return QuirurBox.icono(box.name, { size: size });
+  if (!window.IcoCaja) return '';
+  return IcoCaja.svg(box, 3).replace('<svg ', `<svg height="${size}" `);
 }
+function fondoCaja(box, sc) { return window.IcoCaja ? IcoCaja.fondo(box, 3) : sc.bg; }
 
 // ── PIECE PARSER ──────────────────────────────────────────
 function parsePiece(desc) {
@@ -838,8 +841,8 @@ function renderGrid() {
     </div>` : '';
 
     return `<div class="box-card" onclick="openModal('${b.id}')">
-      <div class="card-banner" style="background:linear-gradient(135deg,${sc.bg} 0%,${sc.color} 100%)">
-        ${getIllustration(b,80)}
+      <div class="card-banner" style="background:${fondoCaja(b,sc)}">
+        ${getIllustration(b,68)}
         <span class="card-specialty-badge">${sc.short}</span>
         <span class="card-qty-badge">
           <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><rect x=".5" y=".5" width="10" height="10" rx="2" stroke="#15803d" stroke-width="1"/><rect x="2.5" y="2.5" width="6" height="6" rx="1" fill="#15803d"/></svg>
@@ -880,7 +883,7 @@ function openModal(id){
   const b=boxById[id];if(!b)return;
   const sc=SPEC[b.specialty]||{color:'#475569',bg:'#334155',short:b.specialty};
   const banner=document.getElementById('modalBanner');
-  banner.style.cssText=`background:linear-gradient(135deg,${sc.bg} 0%,${sc.color} 100%);height:160px;display:flex;align-items:center;justify-content:center;position:relative;`;
+  banner.style.cssText=`background:${fondoCaja(b,sc)};height:160px;display:flex;align-items:center;justify-content:center;position:relative;`;
   banner.innerHTML=getIllustration(b,110)+`<button class="modal-close" onclick="closeModal()">×</button>`;
 
   document.getElementById('modalTitle').textContent=b.name;
